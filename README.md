@@ -4508,4 +4508,215 @@ System.out.println(vo.getEname() + " " + vo.getDvo().getDname() + " " + vo.getDv
 - INNER JOIN이라 부서가 없는 사원은 목록에서 빠진다. 전부 보여줘야 하면 LEFT JOIN
 
 </details>
+<details>
+<summary>13. 서브쿼리 (1) WHERE 서브쿼리 (11.30)</summary>
+
+SQL 안에 들어가는 또 다른 SELECT. 먼저 필요한 값을 구하고(서브쿼리) 그 결과로 최종 조회(메인쿼리)를 한다.
+
+```sql
+-- 따로 하면 SQL 2번
+SELECT AVG(sal) FROM emp;                    -- 4514000
+SELECT * FROM emp WHERE sal < 4514000;
+
+-- 서브쿼리로 합치면 1번
+SELECT * FROM emp
+WHERE sal < (SELECT AVG(sal) FROM emp);
+```
+
+- 서브쿼리는 괄호로 감싸고 SELECT만 쓴다. 서브쿼리가 먼저 실행되고 결과가 메인쿼리로 들어간다.
+- 자바에서 SQL을 한 번만 보내면 돼서 빠르다. 값을 직접 적으면 데이터가 바뀔 때 틀려진다.
+- SELECT뿐 아니라 INSERT, UPDATE, DELETE 안에도 쓸 수 있다.
+
+| 위치 | 이름 | 역할 |
+|---|---|---|
+| WHERE 뒤 | 일반 서브쿼리 | 조건 값 |
+| SELECT 뒤 | 스칼라 서브쿼리 | 컬럼 대신 (14번) |
+| FROM 뒤 | 인라인뷰 | 테이블 대신 (14번) |
+
+#### 단일행 서브쿼리: 결과가 1개 → `=`, `<>`, `>`, `<` ...
+
+```sql
+SELECT ename, sal FROM emp WHERE sal = (SELECT MAX(sal) FROM emp);                  -- 최고 급여 사원
+SELECT * FROM emp WHERE sal > (SELECT sal FROM emp WHERE ename = '김민준');           -- 김민준보다 많이
+SELECT * FROM emp WHERE job = (SELECT job FROM emp WHERE ename = '박도윤');           -- 박도윤과 같은 직급
+SELECT * FROM emp WHERE deptno = (SELECT deptno FROM dept WHERE dname = '개발부');    -- 다른 테이블 값으로 조건
+
+-- 커미션 받는 사원 중 최고 급여 (메인쿼리에도 조건을 걸어야 커미션 없는 동급여 사원이 안 섞인다)
+SELECT * FROM emp
+WHERE comm IS NOT NULL
+AND sal = (SELECT MAX(sal) FROM emp WHERE comm IS NOT NULL);
+
+-- 영업부 평균보다 많이 받는 사원 (서브쿼리 안에 서브쿼리)
+SELECT * FROM emp
+WHERE sal > (SELECT AVG(sal) FROM emp
+             WHERE deptno = (SELECT deptno FROM dept WHERE dname = '영업부'));
+```
+
+`=` 같은 단일행 연산자에 결과가 여러 행인 서브쿼리를 쓰면 "단일 행 하위 질의에 2개 이상의 행이 리턴되었습니다" 에러
+
+#### 다중행 서브쿼리: 결과가 여러 개 → IN, ANY, ALL, EXISTS
+
+| 연산자 | 뜻 | 같은 뜻 |
+|---|---|---|
+| `IN` | 결과 중 하나와 같으면 | `= ANY` |
+| `> ANY` (= SOME) | 한 명보다라도 크면 | `> MIN` |
+| `< ANY` | 한 명보다라도 작으면 | `< MAX` |
+| `> ALL` | 전부보다 크면 | `> MAX` |
+| `< ALL` | 전부보다 작으면 | `< MIN` |
+| `EXISTS` | 서브쿼리 결과가 1행이라도 있으면 | - |
+
+```sql
+-- 개발부, 영업부 사원
+SELECT * FROM emp
+WHERE deptno IN (SELECT deptno FROM dept WHERE dname IN ('개발부', '영업부'));
+
+-- 10번 부서 누구 한 명보다라도 많이 = 10번 부서 최저 급여보다 많이
+SELECT * FROM emp WHERE sal > ANY (SELECT sal FROM emp WHERE deptno = 10);
+SELECT * FROM emp WHERE sal > (SELECT MIN(sal) FROM emp WHERE deptno = 10);
+
+-- 10번 부서 모든 사원보다 많이 = 10번 부서 최고 급여보다 많이
+SELECT * FROM emp WHERE sal > ALL (SELECT sal FROM emp WHERE deptno = 10);
+SELECT * FROM emp WHERE sal > (SELECT MAX(sal) FROM emp WHERE deptno = 10);
+```
+
+ANY, ALL은 MIN, MAX로 바꿔 쓰는 게 읽기 쉽다. IN 안에서는 중복이 있어도 결과가 같아서 DISTINCT가 필요 없다.
+
+#### 다중 열 서브쿼리: 컬럼 여러 개를 한 번에 비교
+
+```sql
+-- 부서별 최고 급여를 받는 사원
+SELECT ename, deptno, sal FROM emp
+WHERE (deptno, sal) IN (SELECT deptno, MAX(sal) FROM emp GROUP BY deptno);
+```
+
+`sal IN (SELECT MAX(sal) ...)`만 쓰면 다른 부서 최고 급여와 금액이 같은 사원도 섞여 나온다. 그래서 부서번호와 같이 비교한다.
+
+#### EXISTS
+
+```sql
+-- 사원이 한 명이라도 있는 부서 / 한 명도 없는 부서
+SELECT * FROM dept d
+WHERE EXISTS (SELECT 1 FROM emp e WHERE e.deptno = d.deptno);
+
+SELECT * FROM dept d
+WHERE NOT EXISTS (SELECT 1 FROM emp e WHERE e.deptno = d.deptno);
+```
+
+| IN | EXISTS |
+|---|---|
+| 값이 서브쿼리 결과 목록에 있는지 | 조건에 맞는 행이 있는지 |
+| 값 중심 | 존재 여부 중심. 하나 찾으면 바로 멈춘다 |
+
+- EXISTS는 있는지만 보니까 `SELECT 1`처럼 아무 값이나 적는다.
+- 서브쿼리 안에서 메인쿼리 컬럼(`d.deptno`)을 쓰는 걸 상관 서브쿼리라고 한다. 메인쿼리 행마다 다시 실행된다.
+- `NOT IN`은 서브쿼리 결과에 NULL이 하나라도 있으면 결과가 0건이 된다. (`deptno NOT IN (SELECT deptno FROM emp)`에서 deptno가 NULL인 사원이 있으면 0건) 없는 걸 찾을 때는 NOT EXISTS가 안전하다.
+
+</details>
+
+<details>
+<summary>14. 서브쿼리 (2) 스칼라 서브쿼리, 인라인뷰, ROWNUM (11.30)</summary>
+
+#### 스칼라 서브쿼리: SELECT 뒤, 컬럼 대신
+
+```sql
+-- 조인 없이 부서명, 근무지 가져오기
+SELECT empno, ename, job,
+       (SELECT dname FROM dept d WHERE d.deptno = e.deptno) AS dname,
+       (SELECT loc FROM dept d WHERE d.deptno = e.deptno) AS loc
+FROM emp e;
+
+-- 사원마다 소속 부서 인원수
+SELECT ename, deptno,
+       (SELECT COUNT(*) FROM emp e2 WHERE e2.deptno = e1.deptno) AS cnt
+FROM emp e1;
+
+-- 급여 옆에 전체 평균
+SELECT ename, sal, (SELECT ROUND(AVG(sal)) FROM emp) AS avg_sal FROM emp;
+```
+
+- 결과가 반드시 1행 1열이어야 한다. 여러 행이 나오면 에러
+- 맞는 값이 없으면 NULL이 나온다. 그래서 부서가 없는 사원도 빠지지 않는다. (LEFT JOIN처럼)
+- 행마다 실행되니까 가져올 컬럼이 많으면 JOIN이 낫다. 자주 쓰는 건 FUNCTION으로 만든다.
+
+#### 인라인뷰: FROM 뒤, 테이블 대신
+
+먼저 정렬이나 집계를 해둔 결과를 테이블처럼 쓴다.
+
+```sql
+-- 급여 상위 5명 (Top-N)
+SELECT ename, sal, ROWNUM
+FROM (SELECT ename, sal FROM emp ORDER BY sal DESC)
+WHERE ROWNUM <= 5;
+
+-- 사원 수가 가장 많은 부서의 사원
+SELECT * FROM emp
+WHERE deptno = (SELECT deptno
+                FROM (SELECT deptno, COUNT(*) cnt FROM emp GROUP BY deptno ORDER BY cnt DESC)
+                WHERE ROWNUM = 1);
+```
+
+#### ROWNUM
+
+조회 결과에 1부터 번호를 붙이는 가상 컬럼. 테이블에 저장된 컬럼이 아니다.
+
+- 번호는 WHERE에서 붙고 ORDER BY는 그 다음이다. `SELECT ... FROM emp WHERE ROWNUM <= 5 ORDER BY sal DESC`는 아무 5명을 뽑아서 정렬한 것. 정렬 먼저 하려면 인라인뷰 안에서 ORDER BY
+- `ROWNUM = 2`, `ROWNUM BETWEEN 11 AND 20`은 0건이다. 1번이 조건에서 떨어지면 다음 행이 다시 1번이 되기 때문
+- 중간 범위가 필요하면 인라인뷰에서 ROWNUM에 별칭을 붙여 일반 컬럼으로 만든다. (12c 이전 페이징 방식, 지금은 OFFSET / FETCH, 09번)
+
+```sql
+SELECT ename, sal, num
+FROM (SELECT ename, sal, ROWNUM AS num
+      FROM (SELECT ename, sal FROM emp ORDER BY sal DESC))
+WHERE num BETWEEN 11 AND 20;
+```
+
+쓰임: 인기 순위, 조회수 많은 상품, 구매 많은 고객 같은 상위 N개, 페이징
+
+#### JOIN vs 서브쿼리
+
+| | JOIN | 서브쿼리 |
+|---|---|---|
+| 개념 | 데이터 + 데이터 (테이블을 옆으로 연결) | SQL + SQL (먼저 구한 값을 이용) |
+| 쓰임 | 여러 테이블 컬럼을 같이 출력, 누락 데이터 확인 (OUTER) | 평균, 최대, 최소 비교, 존재 여부, 집계한 결과를 다시 가공 |
+
+</details>
+
+<details>
+<summary>15. JDBC (4) INSERT, 지니 뮤직 저장 (11.30)</summary>
+
+Jsoup으로 지니 차트를 읽어서(자바 26번과 같은 방식) MusicVO에 담고, `dao.genieInsert(vo)`로 오라클에 저장한다.
+
+```java
+public void genieInsert(MusicVO vo) {
+    try {
+        getConnection();
+        String sql = "INSERT INTO genie_music VALUES("
+                   + "(SELECT NVL(MAX(mno) + 1, 1) FROM genie_music),"   // 번호 자동 증가
+                   + "?, ?, ?, ?, ?, ?, ?, '')";
+        ps = conn.prepareStatement(sql);
+        ps.setInt(1, vo.getCno());
+        ps.setString(2, vo.getTitle());
+        ...
+        ps.setInt(7, vo.getIdcrement());
+        ps.executeUpdate();
+    } catch (Exception ex) {
+        ex.printStackTrace();
+    } finally {
+        disConnection();
+    }
+}
+```
+
+| 메소드 | SQL | 리턴 |
+|---|---|---|
+| `executeQuery()` | SELECT | ResultSet |
+| `executeUpdate()` | INSERT, UPDATE, DELETE | 처리된 행 개수 (int) |
+
+- `NVL(MAX(mno) + 1, 1)`: 테이블이 비어 있으면 MAX가 NULL이라 1부터 시작한다. (나중에 SEQUENCE로 바꾼다)
+- 오라클에서 `''`(빈 문자열)는 NULL로 저장된다.
+- 자바에서 실행하면 자동 커밋이라 COMMIT을 안 해도 저장된다. SQL Developer에서 직접 INSERT하면 COMMIT 해야 한다.
+- 컬럼 목록 없이 `VALUES(...)`만 쓰면 테이블 컬럼 순서와 개수를 정확히 맞춰야 한다. `INSERT INTO genie_music(mno, cno, title, ...) VALUES(...)`처럼 컬럼을 적으면 안전하다.
+- 드라이버: 오라클 `oracle.jdbc.driver.OracleDriver` (ojdbc11.jar) / MySQL `com.mysql.cj.jdbc.Driver`. jar는 mvnrepository.com에서 받는다.
+
+</details>
 </details>
