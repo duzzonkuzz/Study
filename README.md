@@ -4719,4 +4719,245 @@ public void genieInsert(MusicVO vo) {
 - 드라이버: 오라클 `oracle.jdbc.driver.OracleDriver` (ojdbc11.jar) / MySQL `com.mysql.cj.jdbc.Driver`. jar는 mvnrepository.com에서 받는다.
 
 </details>
+<details>
+<summary>16. 서브쿼리 보충, VIEW, INDEX (12.01)</summary>
+
+#### 다중 열 서브쿼리: 그룹별 1등 찾기
+
+```sql
+-- 직급별 최고 급여 사원
+SELECT ename, job, sal FROM emp
+WHERE (job, sal) IN (SELECT job, MAX(sal) FROM emp GROUP BY job);
+
+-- 부서별로 가장 먼저 입사한 사원
+SELECT ename, deptno, hiredate FROM emp
+WHERE (deptno, hiredate) IN (SELECT deptno, MIN(hiredate) FROM emp GROUP BY deptno);
+```
+
+GROUP BY 컬럼과 MAX, MIN을 묶어서 비교하는 패턴이다. (부서별, 직급별, 입사년도별 1등)
+
+#### 인라인뷰에서 만든 별칭은 바깥에서 컬럼처럼 쓴다
+
+```sql
+-- 평균 급여가 500만 이상인 부서 (HAVING과 같은 역할)
+SELECT deptno, avg_sal
+FROM (SELECT deptno, ROUND(AVG(sal)) AS avg_sal FROM emp GROUP BY deptno)
+WHERE avg_sal >= 5000000;
+```
+
+같은 SELECT 안에서는 별칭을 WHERE에 못 쓴다.(02번) 하지만 인라인뷰의 별칭은 바깥 쿼리에서 보면 진짜 컬럼이라 WHERE에서 쓸 수 있다.
+
+#### VIEW, INDEX (자세한 건 다음에)
+
+| 객체 | 뜻 | 쓰임 |
+|---|---|---|
+| VIEW | SELECT문을 이름 붙여 저장한 것. 데이터는 저장하지 않는다 | 복잡한 쿼리 재사용, 보안 (테이블 대신 뷰에만 권한을 준다) |
+| INDEX | 검색 속도를 높이는 목차 | 검색, 정렬이 많은 컬럼 |
+
+</details>
+
+<details>
+<summary>17. DDL - 테이블 생성, 데이터형, 제약조건 (12.01)</summary>
+
+```sql
+CREATE TABLE board (
+    no       NUMBER,
+    name     VARCHAR2(51),
+    subject  VARCHAR2(4000),
+    content  CLOB,
+    pwd      VARCHAR2(10),
+    regdate  DATE DEFAULT SYSDATE,      -- 값을 안 넣으면 현재 시간
+    hit      NUMBER DEFAULT 0           -- 값을 안 넣으면 0
+);
+```
+
+설계 순서: 필요한 컬럼 뽑기 (개념적 설계) → 데이터형, 제약조건 정하기 (논리적 설계)
+
+#### 이름 규칙 (테이블, 컬럼)
+
+- 문자로 시작한다. 숫자는 쓸 수 있지만 맨 앞은 안 된다.
+- 특수문자는 `_`, `$`, `#`만 된다. 공백, 키워드(SELECT 등)는 안 된다.
+- 대소문자 구분 없이 대문자로 저장된다. 그래서 `user_tables`에서 찾을 때는 대문자로 쓴다: `SELECT * FROM user_tables WHERE table_name = 'BOARD';`
+- 테이블명은 같은 계정 안에서 유일하고, 컬럼명은 한 테이블 안에서 유일하다. (테이블명과 컬럼명은 같아도 된다)
+- 길이: 30byte (12.2 버전부터 128byte)
+- 한글도 되지만 서버 환경(리눅스 등)에 따라 깨질 수 있어서 영어로 짓는다.
+
+#### 데이터형
+
+| 구분 | 데이터형 | 설명 | 예 |
+|---|---|---|---|
+| 문자 | CHAR(n) | 고정 길이, 최대 2000byte. 글자 수가 항상 같을 때 | 성별 `CHAR(6)`, y/n `CHAR(1)` |
+| 문자 | VARCHAR2(n) | 가변 길이, 최대 4000byte. 가장 많이 쓴다 | 이름, 주소, 이메일, 제목 |
+| 문자 | CLOB | 긴 문자 (4GB) | 본문, 줄거리, 자기소개 |
+| 숫자 | NUMBER | 자리수 제한 없음 (정수, 실수 다 된다) | 번호, 수량, 가격 |
+| 숫자 | NUMBER(5) | 정수 5자리 | 재고 |
+| 숫자 | NUMBER(8,2) | 전체 8자리 중 소수 2자리 (정수부 6자리) | 가격, 평점 |
+| 날짜 | DATE | 날짜 + 시간 (초까지) | 등록일, 가입일, 예약일 |
+| 날짜 | TIMESTAMP | 소수점 아래 초까지 | 로그, 이벤트 발생 시간 |
+| 기타 | BLOB | 바이너리 (4GB) | 이미지, 동영상 |
+| 기타 | BFILE | 파일은 밖에 두고 위치만 저장 | 큰 사진, 설계도 |
+
+- CHAR는 남는 자리를 공백으로 채운다. `CHAR(6)`에 'y'를 넣으면 'y' + 공백 5칸. 그래서 길이가 일정한 값에만 쓴다.
+- 한글은 1글자 3byte (UTF-8). `VARCHAR2(30)`이면 한글 10글자
+- 자바에서는 문자 → String, NUMBER → int / double, DATE → java.util.Date, BLOB → InputStream
+
+#### 제약조건
+
+| 제약조건 | 뜻 |
+|---|---|
+| PRIMARY KEY | 행 구분자. 중복 X, NULL X (테이블에 하나) |
+| FOREIGN KEY | 다른 테이블의 PK를 참조. 그 테이블에 있는 값만 들어간다 |
+| UNIQUE | 중복 X, NULL은 허용 (이메일, 전화번호) |
+| NOT NULL | 반드시 입력 |
+| CHECK | 정해진 값만 (`CHECK (sex IN ('남자', '여자'))`) |
+| DEFAULT | 값을 안 넣으면 들어갈 기본값 |
+
+한 컬럼에 여러 개를 걸 수 있다. 위 board 테이블은 아직 제약조건이 없어서 no가 중복되거나 NULL이어도 들어간다. 보통은 이렇게 만든다.
+
+```sql
+CREATE TABLE board (
+    no       NUMBER PRIMARY KEY,
+    name     VARCHAR2(51) NOT NULL,
+    subject  VARCHAR2(4000) NOT NULL,
+    content  CLOB NOT NULL,
+    pwd      VARCHAR2(10) NOT NULL,
+    regdate  DATE DEFAULT SYSDATE,
+    hit      NUMBER DEFAULT 0
+);
+```
+
+#### 테이블 변경, 삭제
+
+| 명령 | 하는 일 |
+|---|---|
+| `ALTER TABLE board ADD email VARCHAR2(100)` | 컬럼 추가 |
+| `ALTER TABLE board MODIFY name VARCHAR2(100)` | 컬럼 데이터형, 크기 변경 |
+| `ALTER TABLE board DROP COLUMN email` | 컬럼 삭제 |
+| `RENAME board TO board2` | 테이블 이름 변경 |
+| `TRUNCATE TABLE board` | 데이터만 전부 삭제 (테이블 구조는 남는다) |
+| `DROP TABLE board` | 테이블 자체 삭제 |
+
+</details>
+
+<details>
+<summary>18. DML, TCL - INSERT, UPDATE, DELETE, COMMIT (12.01)</summary>
+
+```sql
+-- 컬럼을 골라서 넣기: 안 적은 컬럼은 DEFAULT 값 (DEFAULT가 없으면 NULL)
+INSERT INTO board(no, name, subject, content, pwd)
+VALUES(1, '홍길동', '오라클 CRUD', '오라클 CRUD', '1234');
+
+-- 컬럼 목록 생략: 모든 컬럼을 순서대로 넣어야 한다. 기본값을 쓰려면 DEFAULT라고 적는다
+INSERT INTO board VALUES(2, '심청이', '오라클 CRUD', '오라클 CRUD', '1234', DEFAULT, DEFAULT);
+
+-- 번호 자동 증가 (서브쿼리)
+INSERT INTO board(no, name, subject, content, pwd)
+VALUES((SELECT NVL(MAX(no) + 1, 1) FROM board), '홍길동', '오라클 CRUD', '오라클 CRUD', '1234');
+
+-- 수정: 여러 컬럼은 콤마로
+UPDATE board SET
+subject = '오라클 자바 연동을 위한 CRUD',
+hit = hit + 1
+WHERE no = 1;
+
+-- 삭제
+DELETE FROM board WHERE no IN (1, 2);
+
+COMMIT;
+```
+
+UPDATE, DELETE에 WHERE가 없으면 테이블 전체 행이 바뀌거나 지워진다.
+
+#### COMMIT, ROLLBACK
+
+| | DML (INSERT, UPDATE, DELETE) | DDL (CREATE, ALTER, DROP, TRUNCATE) |
+|---|---|---|
+| 대상 | 행 (데이터) | 테이블 같은 객체 |
+| 저장 | COMMIT 해야 확정 | 실행하면 자동 COMMIT |
+| 되돌리기 | COMMIT 전이면 ROLLBACK 가능 | 안 된다 |
+
+- DDL을 실행하면 그 전에 COMMIT 안 한 DML까지 같이 COMMIT된다.
+- 자바(JDBC)는 자동 커밋이다. SQL Developer는 직접 COMMIT 해야 한다.
+- SQL Developer에서 바꾸고 COMMIT 안 한 데이터는 자바(다른 접속)에서 안 보인다. 그 행을 자바에서 UPDATE, DELETE하면 락이 걸려서 프로그램이 멈춘다.
+- DELETE는 DML이라 WHERE로 골라서 지우고 ROLLBACK도 된다. TRUNCATE는 DDL이라 전부 지우고 되돌릴 수 없지만 빠르다.
+
+#### DCL (권한)
+
+```sql
+GRANT CREATE VIEW TO hr;       -- hr에게 뷰를 만들 권한 주기 (관리자 계정에서 실행)
+REVOKE CREATE VIEW FROM hr;    -- 권한 회수
+```
+
+</details>
+
+<details>
+<summary>19. JDBC (5) 게시판 CRUD (12.01)</summary>
+
+| 기능 | SQL | DAO 메소드 | 리턴 |
+|---|---|---|---|
+| 목록 | SELECT ... OFFSET | `boardList(page)` | `List<BoardVO>` |
+| 총 페이지 | `SELECT CEIL(COUNT(*)/10)` | `boardTotalPage()` | int |
+| 글쓰기 | INSERT | `boardInsert(vo)` | int (추가된 행 수) |
+| 상세보기 | UPDATE hit → SELECT | `boardDetailData(no)` | BoardVO |
+| 수정 | SELECT → pwd 확인 → UPDATE | `boardUpdateData(no)`, `boardUpdate(vo)` | BoardVO, boolean |
+| 삭제 | SELECT → pwd 확인 → DELETE | `boardDelete(no, pwd)` | boolean |
+
+게시물 1개는 VO, 여러 개는 `List<VO>`로 주고받는다. DAO와 VO는 윈도우, 웹, 모바일 어디서든 그대로 쓰고 화면만 바뀐다.
+
+#### 상세보기: 조회수 증가 + 조회
+
+```java
+public BoardVO boardDetailData(int no) {
+    BoardVO vo = new BoardVO();
+    try {
+        getConnection();
+        String sql = "UPDATE board SET hit = hit + 1 WHERE no = ?";
+        ps = conn.prepareStatement(sql);
+        ps.setInt(1, no);
+        ps.executeUpdate();                       // 조회수 증가
+
+        sql = "SELECT no, name, subject, content, regdate, hit FROM board WHERE no = ?";
+        ps = conn.prepareStatement(sql);
+        ps.setInt(1, no);
+        ResultSet rs = ps.executeQuery();
+        rs.next();                                // 결과가 1행이면 while 대신 next() 한 번
+        vo.setNo(rs.getInt(1));
+        ...
+        rs.close();
+    } catch (Exception ex) {
+        ex.printStackTrace();
+    } finally {
+        disConnection();
+    }
+    return vo;
+}
+```
+
+#### 수정, 삭제: 비밀번호 확인 후 실행
+
+```java
+String sql = "SELECT pwd FROM board WHERE no = ?";
+...
+String db_pwd = rs.getString(1);
+if (db_pwd.equals(pwd)) {                         // 입력한 비밀번호와 DB 비밀번호 비교
+    sql = "DELETE FROM board WHERE no = ?";
+    ...
+    ps.executeUpdate();
+    bCheck = true;                                // 화면: true면 목록으로, false면 "비밀번호가 틀립니다"
+}
+```
+
+SQL 하나로도 된다: `DELETE FROM board WHERE no = ? AND pwd = ?` → `executeUpdate()`가 1이면 성공, 0이면 비밀번호가 틀린 것
+
+#### 화면 (BoardMain)
+
+- CardLayout으로 LIST, INSERT, DETAIL, UPDATE, DELETE 화면을 바꾼다. (`card.show(getContentPane(), "LIST")`)
+- 목록 새로 고침: `model.removeRow(i)`로 뒤에서부터 지우고 다시 `addRow`
+- 테이블 더블클릭: `mouseClicked`에서 `e.getClickCount() == 2` → `model.getValueAt(row, 0)`(번호)으로 상세보기
+- 입력값 검사: `if (name.trim().length() < 1) { nameTf.requestFocus(); return; }` → NOT NULL 컬럼은 화면에서 먼저 막는다
+- 비밀번호: `JPasswordField.getPassword()`는 char[]라서 `String.valueOf()`로 바꾼다
+- `java.util.*`와 `java.awt.*`를 같이 import하면 List가 양쪽에 있어서 충돌한다. `import java.util.List;`를 따로 적어서 해결
+- 화면 이동: 글쓰기, 삭제 후 → 목록 / 수정 후 → 상세보기
+
+</details>
 </details>
