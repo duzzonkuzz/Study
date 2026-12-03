@@ -4960,4 +4960,95 @@ SQL 하나로도 된다: `DELETE FROM board WHERE no = ? AND pwd = ?` → `execu
 - 화면 이동: 글쓰기, 삭제 후 → 목록 / 수정 후 → 상세보기
 
 </details>
+<details>
+<summary>20. VIEW, SEQUENCE, INDEX (12.03)</summary>
+
+#### VIEW: SELECT문을 저장한 가상 테이블
+
+데이터는 저장하지 않고 SELECT문만 저장한다. 조회할 때마다 저장된 SELECT가 실행된다.
+
+```sql
+-- 만들기 (OR REPLACE: 있으면 덮어쓰기)
+CREATE OR REPLACE VIEW emp_dept_v
+AS
+  SELECT empno, ename, job, sal, dname, loc
+  FROM emp JOIN dept ON emp.deptno = dept.deptno;
+
+-- 테이블처럼 사용
+SELECT * FROM emp_dept_v WHERE loc = '서울';
+
+-- 저장된 SELECT문 확인 (이름은 대문자로)
+SELECT text FROM user_views WHERE view_name = 'EMP_DEPT_V';
+
+DROP VIEW emp_dept_v;
+```
+
+- 쓰임: 복잡한 JOIN, 서브쿼리를 짧게 재사용 / 보안 (급여 같은 컬럼을 빼고 뷰만 보여준다)
+- 권한이 없으면 관리자 계정에서 `GRANT CREATE VIEW TO hr;` (18번)
+- 뷰로는 조회만 하게 하려면 끝에 `WITH READ ONLY`
+
+| 종류 | 참조 | INSERT, UPDATE, DELETE |
+|---|---|---|
+| 단순뷰 | 테이블 1개, 함수, GROUP BY 없음 | 된다 (원본 테이블이 바뀐다) |
+| 복합뷰 | 테이블 2개 이상(JOIN), 함수, GROUP BY | 대부분 안 된다 |
+| 인라인뷰 | FROM 안의 서브쿼리 (14번) | 저장되지 않는 일회용 |
+
+#### SEQUENCE: 자동 증가 번호
+
+```sql
+CREATE SEQUENCE board_no_seq
+  START WITH 1        -- 1부터
+  INCREMENT BY 1      -- 1씩 증가
+  NOCACHE             -- 번호를 미리 만들어두지 않는다
+  NOCYCLE;            -- 끝까지 가도 처음으로 돌아가지 않는다
+
+INSERT INTO board(no, name, subject, content, pwd)
+VALUES(board_no_seq.NEXTVAL, '홍길동', '제목', '내용', '1234');
+
+SELECT board_no_seq.CURRVAL FROM dual;   -- 마지막으로 받은 번호 (NEXTVAL을 한 번 쓴 뒤에만)
+
+DROP SEQUENCE board_no_seq;
+```
+
+- `NVL(MAX(no) + 1, 1)`은 두 명이 동시에 글을 쓰면 같은 번호가 나올 수 있다. 시퀀스는 겹치지 않는다.
+- ROLLBACK해도 한 번 받은 번호는 돌아오지 않아서 중간 번호가 빌 수 있다.
+- CACHE를 쓰면 빠르지만 서버가 재시작되면 번호가 건너뛸 수 있다. 수업에서는 NOCACHE
+- 자바에서는 SQL 안에 `board_no_seq.NEXTVAL`을 그대로 적으면 된다.
+
+#### INDEX: 검색 속도를 높이는 목차
+
+```sql
+CREATE INDEX idx_emp_ename ON emp(ename);                -- 일반 (B-Tree)
+CREATE INDEX idx_emp_upper ON emp(UPPER(ename));         -- 함수 기반: WHERE UPPER(ename) = 'KING'일 때 쓰인다
+CREATE INDEX idx_emp_dept_job ON emp(deptno, job);       -- 복합: 앞 컬럼(deptno) 조건이 있어야 잘 쓰인다
+CREATE UNIQUE INDEX idx_member_email ON member(email);   -- 중복 불가
+DROP INDEX idx_emp_ename;
+```
+
+| 만들면 좋은 곳 | 안 좋은 곳 |
+|---|---|
+| WHERE 검색, JOIN 연결에 자주 쓰는 컬럼 | INSERT, UPDATE, DELETE가 많은 테이블 (인덱스도 같이 고쳐야 해서 느려진다) |
+| 데이터가 많은 테이블 | 데이터가 적은 테이블 (그냥 다 읽는 게 빠르다) |
+
+- PRIMARY KEY, UNIQUE 제약조건을 걸면 인덱스가 자동으로 만들어진다.
+- NULL은 인덱스에 안 들어간다. 그래서 NULL이 많은 컬럼은 인덱스가 작아지지만, `IS NULL` 검색에는 인덱스가 안 쓰인다.
+- 인덱스가 있어도 안 쓰이는 경우: `LIKE '%축구%'`처럼 앞에 %가 붙을 때 (`'축구%'`는 쓰인다), 컬럼에 함수를 씌웠을 때 (함수 기반 인덱스가 없으면)
+
+#### 힌트로 인덱스 순서대로 읽기
+
+```sql
+SELECT /*+ INDEX_DESC(board board_no_pk) */ no, subject, name
+FROM board;                                  -- board_no_pk 인덱스(no) 역순으로 읽는다
+```
+
+- `/*+`는 붙여 쓴다. FROM에서 테이블에 별칭을 줬으면 힌트에도 별칭을 쓴다.
+- 힌트가 틀려도 에러 없이 무시된다. 결과 순서를 확실히 보장하는 건 ORDER BY뿐이다.
+
+#### 정리: 웹 개발에서 DB 작업
+
+- 설계: 테이블(데이터형, 제약조건), 시퀀스, 인덱스 만들기
+- 개발: SELECT, INSERT, UPDATE, DELETE + COMMIT, ROLLBACK
+- 필요할 때: FUNCTION, TRIGGER
+
+</details>
 </details>
