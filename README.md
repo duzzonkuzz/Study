@@ -5051,4 +5051,97 @@ FROM board;                                  -- board_no_pk 인덱스(no) 역순
 - 필요할 때: FUNCTION, TRIGGER
 
 </details>
+<details>
+<summary>21. 맛집 프로젝트 (1) 화면 구성, DBUtil, 이미지 목록 (12.04)</summary>
+
+지금까지 배운 JDBC(페이징, Top-N, 상세보기)를 맛집 프로그램 하나로 묶는다. 데이터는 food 테이블 (메뉴판닷컴 데이터)
+
+#### 구조
+
+| 클래스 | 역할 |
+|---|---|
+| ClientMainFrame | JFrame. 위에 MenuPanel, 아래 ControllerPanel을 `setBounds`로 직접 배치 (`setLayout(null)`) |
+| ControllerPanel | CardLayout으로 화면 전환 (HOME, FOODDETAIL). `cardChange("HOME")` |
+| HomePanel | 맛집 이미지 12개 (3x4) + 이전/다음 + 인기 맛집 Top10 테이블 |
+| FoodDetailPanel | 상세보기 (포스터, 업체 정보, 찜하기 / 예약하기 / 목록) |
+| DBUtil | 드라이버 등록, 연결, 닫기를 공통 클래스로 분리 |
+| FoodVO, FoodDAO | food 테이블 한 행 / SQL 처리 |
+| LoginPanel | 아직 비어 있다 |
+
+각 패널은 생성자로 ControllerPanel(`this`)을 받는다. 그래야 패널끼리 `cp.cardChange()`, `cp.hp`, `cp.fdp`로 서로 부를 수 있다.
+
+#### DBUtil: 연결 코드 공통화
+
+```java
+public class DBUtil {
+    private final String URL = "jdbc:oracle:thin:@localhost:1521:XE";
+
+    public DBUtil() {                                    // 드라이버 등록
+        Class.forName("oracle.jdbc.driver.OracleDriver");
+    }
+    public Connection getConnection() {                  // 연결해서 돌려준다
+        return DriverManager.getConnection(URL, "hr", "happy");
+    }
+    public void disConnection(Connection conn, PreparedStatement ps) {
+        if (ps != null) ps.close();
+        if (conn != null) conn.close();
+    }
+}   // try-catch 생략
+```
+
+- DAO마다 똑같이 있던 getConnection, disConnection(06번)을 한 곳에 모았다. DAO에서는 `conn = db.getConnection();` ... `db.disConnection(conn, ps);`
+- 나중에 MyBatis, Spring에서는 이런 연결 설정을 XML이나 자동 설정(Spring Boot)으로 한다.
+
+#### 이미지 목록 + 페이지 (HomePanel)
+
+```java
+pan.setLayout(new GridLayout(3, 4, 5, 5));      // 3행 4열 = 한 페이지 12개
+
+List<FoodVO> list = dao.foodListData(curpage);
+for (int i = 0; i < list.size(); i++) {
+    FoodVO vo = list.get(i);
+    URL url = new URI("https://www.menupan.com" + vo.getPoster()).toURL();   // DB에는 경로만 저장되어 있다
+    Image image = ImageChange.getImage(new ImageIcon(url), 130, 180);       // 크기 맞추기
+    imgs[i] = new JLabel(new ImageIcon(image));
+    imgs[i].setToolTipText(vo.getName() + "(" + vo.getNo() + ")");           // 번호를 툴팁에 같이 넣어둔다
+    pan.add(imgs[i]);
+    imgs[i].addMouseListener(this);
+}
+```
+
+- 한 페이지가 12개라 DAO도 12개 단위로 나눠야 한다. (`OFFSET ? ROWS FETCH NEXT 12 ROWS ONLY`, `CEIL(COUNT(*) / 12.0)`)
+- 페이지 이동: `pan.removeAll()`로 이미지를 다 지우고 다시 print()
+- 더블클릭: 툴팁 문자열의 괄호 안 번호를 꺼내서 상세 데이터를 가져온다. `no.substring(no.lastIndexOf("(") + 1, no.lastIndexOf(")"))`
+- 마우스를 올리면 빨간 테두리: mouseEntered에서 `setBorder(new LineBorder(Color.red, 5))`, mouseExited에서 `setBorder(null)`
+- `new URL(문자열)`은 Java 20부터 deprecated라서 `new URI(문자열).toURL()`로 만든다.
+
+#### 인기 Top10: JTable 칸에 이미지 넣기
+
+```java
+model = new DefaultTableModel(row, col) {               // 익명 클래스로 바로 오버라이딩
+    @Override
+    public boolean isCellEditable(int row, int column) {
+        return false;                                   // 더블클릭해도 편집 안 되게
+    }
+    @Override
+    public Class<?> getColumnClass(int columnIndex) {
+        return getValueAt(0, columnIndex).getClass();   // 값이 ImageIcon이면 이미지로 그린다
+    }
+};
+model.addRow(new Object[] { new ImageIcon(image), vo.getName(), vo.getHit() });
+```
+
+- JTable은 기본으로 값을 글자로 그린다. getColumnClass가 ImageIcon.class를 돌려주는 칸은 이미지로 그린다.
+- 익명 클래스: 클래스를 따로 만들지 않고 한 번 쓸 오버라이딩을 바로 적는다. (31번) / `Class<?>`: 어떤 타입이든 받는 와일드카드 (43번)
+- 헤더 고정: `getTableHeader().setReorderingAllowed(false)` (컬럼 이동 막기), `setResizingAllowed(false)` (크기 조절 막기)
+- 컬럼 너비: `table.getColumnModel().getColumn(i).setPreferredWidth(100)`
+- Top10은 Top-N 쿼리다. (14번) `SELECT ... FROM (SELECT no, name, poster, hit FROM food ORDER BY hit DESC) WHERE ROWNUM <= 10`
+
+#### 상세보기 (FoodDetailPanel)
+
+- `detailPrint(mode, vo)`: mode는 어느 화면에서 왔는지 (홈, 검색, 예약). 목록 버튼이 돌아갈 화면을 정하는 데 쓴다.
+- JTextPane `setEnabled(false)`: 내용 수정 막기
+- 목록 버튼: `cp.hp.topPrint()`로 Top10을 다시 그리고 HOME으로 간다. 상세보기를 하면서 조회수 순위가 바뀌었을 수 있어서다.
+
+</details>
 </details>
