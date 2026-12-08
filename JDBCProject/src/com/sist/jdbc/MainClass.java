@@ -1,0 +1,16 @@
+package com.sist.jdbc;
+import java.util.*;
+
+public class MainClass {
+public static void main(String[] args) {
+	EMPDAO dao=new  EMPDAO();
+	List<EmpVO> list=dao.empListData();
+	for(EmpVO vo:list)
+	{
+		System.out.println(vo.getEmpno()+" "
+		+vo.getEname()+" "
+		+vo.getJob()+" "
+		+vo.getSal());
+	}
+}
+}
