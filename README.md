@@ -5144,4 +5144,359 @@ model.addRow(new Object[] { new ImageIcon(image), vo.getName(), vo.getHit() });
 - 목록 버튼: `cp.hp.topPrint()`로 Top10을 다시 그리고 HOME으로 간다. 상세보기를 하면서 조회수 순위가 바뀌었을 수 있어서다.
 
 </details>
+<details>
+<summary>22. PL/SQL (1) 개념, 블록 구조, 변수 (12.07)</summary>
+
+SQL에 변수, 조건문, 반복문, 예외 처리를 붙인 절차적 언어 (Procedural Language). 만든 프로그램은 오라클에 저장되고, 지우기 전까지 이름으로 불러서 재사용한다. (자바의 메소드 역할)
+
+| 종류 | 역할 | 자바로 치면 | 호출 |
+|---|---|---|---|
+| FUNCTION | 값을 계산해서 1개 리턴. SELECT 안에서 사용 (계산, 변환, 조회) | 리턴형 있는 메소드 | `SELECT getDname(deptno) FROM emp` |
+| PROCEDURE | 작업 수행 (INSERT, UPDATE, DELETE + COMMIT). 리턴형 없음 | void 메소드 | `CALL 이름(값)`, 자바는 CallableStatement |
+| TRIGGER | INSERT, UPDATE, DELETE가 일어나면 자동 실행 | 이벤트 (actionPerformed) | 직접 호출 안 함 |
+
+- 장점: SQL 여러 개를 오라클 안에서 한 번에 처리 (호출 간단, 재사용), SQL문이 밖에 안 보여서 보안, 트랜잭션을 한 곳에서 처리
+- 단점: 자바 코드에 SQL이 안 보여서 분석하기 어렵다, 웹 개발자가 고치기 어렵다
+- 주로 쓰는 곳: ERP처럼 보안이 중요한 시스템 / 웹에서는 댓글, 좋아요, 찜하기 같은 공통 기능
+
+#### 블록 구조
+
+```sql
+SET SERVEROUTPUT ON;                 -- 출력이 보이게 (접속할 때마다 한 번)
+
+DECLARE                              -- 선언부: 변수 선언
+    vename emp.ename%TYPE;
+    vempno emp.empno%TYPE := &empno; -- := 대입 (=는 비교), &는 실행할 때 값 입력받기 (Scanner)
+BEGIN                                -- 구현부: SQL, 제어문
+    SELECT ename INTO vename         -- SELECT 결과를 변수에 담는다
+    FROM emp
+    WHERE empno = vempno;
+
+    DBMS_OUTPUT.PUT_LINE('이름:' || vename);   -- System.out.println
+EXCEPTION                            -- 예외 처리 (try-catch)
+    WHEN OTHERS THEN
+        DBMS_OUTPUT.PUT_LINE('오류 발생');
+END;
+/                                    -- 블록 끝, 실행
+```
+
+- PL/SQL 안의 SELECT는 반드시 INTO로 변수에 담는다. 결과가 0행이면 NO_DATA_FOUND, 2행 이상이면 TOO_MANY_ROWS 에러. 여러 행은 CURSOR (23번)
+- DECLARE로 시작하는 블록은 저장되지 않는 연습용이다. 저장해서 재사용하는 건 FUNCTION, PROCEDURE
+
+#### 변수 종류
+
+| 종류 | 선언 | 설명 |
+|---|---|---|
+| 스칼라 변수 | `vempno NUMBER(4);` | 일반 변수 |
+| %TYPE | `vempno emp.empno%TYPE;` | 컬럼의 데이터형을 그대로 가져온다. 가장 많이 쓴다 |
+| %ROWTYPE | `vemp emp%ROWTYPE;` | 테이블 한 행 전체 (VO). 테이블 1개만 |
+| RECORD | `TYPE 이름 IS RECORD(...)` | 직접 만드는 데이터형. 테이블 여러 개 (JOIN) |
+| CURSOR | `CURSOR cur IS SELECT ...;` | 여러 행 저장 (ResultSet, ArrayList) |
+
+CURSOR 말고는 전부 행 1개만 받는다.
+
+```sql
+-- %ROWTYPE: SELECT *를 통째로 받아서 변수.컬럼으로 꺼낸다
+DECLARE
+    vcustomer customer%ROWTYPE;
+BEGIN
+    SELECT * INTO vcustomer FROM customer WHERE custid = 2;
+    DBMS_OUTPUT.PUT_LINE(vcustomer.name || ' ' || vcustomer.address);
+END;
+/
+
+-- RECORD: emp + dept 조인 결과 받기
+DECLARE
+    TYPE empdept IS RECORD (
+        ename emp.ename%TYPE,
+        sal   emp.sal%TYPE,
+        dname dept.dname%TYPE,
+        loc   dept.loc%TYPE
+    );
+    ed empdept;                      -- 만든 타입으로 변수 선언
+BEGIN
+    SELECT ename, sal, dname, loc INTO ed
+    FROM emp JOIN dept ON emp.deptno = dept.deptno
+    WHERE empno = &사번;
+    DBMS_OUTPUT.PUT_LINE(ed.ename || ' ' || ed.dname);
+END;
+/
+```
+
+</details>
+
+<details>
+<summary>23. PL/SQL (2) 조건문, 반복문, CURSOR (12.07)</summary>
+
+자바와 같은 제어문인데 `{ }` 대신 `THEN ... END IF`, `LOOP ... END LOOP`로 감싼다. 변수 초기값도 `:=` (`no NUMBER := 1;`)
+
+#### 조건문
+
+```sql
+IF vdeptno = 10 THEN
+    vdname := '영업부';
+ELSIF vdeptno = 20 THEN          -- ELSE IF가 아니라 ELSIF
+    vdname := '개발부';
+ELSE
+    vdname := '신입';
+END IF;
+
+-- CASE (switch): 값에 따라 골라서 대입
+vdname := CASE vdeptno
+              WHEN 10 THEN '영업부'
+              WHEN 20 THEN '개발부'
+              ELSE '신입'
+          END;
+```
+
+IF를 여러 개 따로 쓰면 조건을 전부 검사한다. IF ~ ELSIF는 맞는 조건을 찾으면 나머지는 건너뛴다.
+
+#### 반복문
+
+```sql
+-- LOOP (do-while): 먼저 실행하고, EXIT WHEN 조건이 참이면 종료
+LOOP
+    DBMS_OUTPUT.PUT_LINE(sno);
+    sno := sno + 1;                  -- ++ 없다
+    EXIT WHEN sno > 10;
+END LOOP;
+
+-- WHILE
+WHILE no <= 10 LOOP
+    DBMS_OUTPUT.PUT_LINE(no);
+    no := no + 1;
+END LOOP;
+
+-- FOR: 1..10 = for(int i=1; i<=10; i++), i는 따로 선언하지 않는다
+FOR i IN 1..10 LOOP
+    DBMS_OUTPUT.PUT_LINE(i);
+END LOOP;
+
+FOR i IN REVERSE 1..10 LOOP          -- 10부터 1까지 거꾸로
+    DBMS_OUTPUT.PUT_LINE(i);
+END LOOP;
+```
+
+```sql
+-- 1~100 전체합, 짝수합, 홀수합
+DECLARE
+    total NUMBER := 0;
+    even  NUMBER := 0;
+    odd   NUMBER := 0;
+BEGIN
+    FOR i IN 1..100 LOOP
+        total := total + i;
+        IF MOD(i, 2) = 0 THEN
+            even := even + i;
+        ELSE
+            odd := odd + i;
+        END IF;
+    END LOOP;
+    DBMS_OUTPUT.PUT_LINE('총합:' || total || ' 짝수합:' || even || ' 홀수합:' || odd);
+END;
+/
+```
+
+#### CURSOR: 여러 행 받기
+
+```sql
+DECLARE
+    CURSOR cur IS
+        SELECT empno, ename, job FROM emp;   -- SELECT 결과를 커서에 저장 (ResultSet)
+BEGIN
+    FOR vemp IN cur LOOP                     -- 한 행씩 꺼낸다 (while(rs.next()), for-each)
+        DBMS_OUTPUT.PUT_LINE(vemp.empno || ' ' || vemp.ename || ' ' || vemp.job);
+    END LOOP;
+END;
+/
+```
+
+`FOR 변수 IN 커서`의 변수(vemp)는 자동으로 만들어져서 따로 선언하지 않아도 된다.
+
+</details>
+
+<details>
+<summary>24. PL/SQL (3) FUNCTION, PROCEDURE (12.07)</summary>
+
+#### FUNCTION: 리턴값 1개, SELECT 안에서 사용
+
+```sql
+CREATE OR REPLACE FUNCTION getDname(pDeptno dept.deptno%TYPE)
+RETURN VARCHAR2                      -- 리턴 데이터형 (크기는 안 적는다)
+IS
+    pDname dept.dname%TYPE;          -- 지역변수
+BEGIN
+    SELECT dname INTO pDname FROM dept WHERE deptno = pDeptno;
+    RETURN pDname;
+END;
+/
+
+-- 스칼라 서브쿼리 대신 함수로 짧게 (getLoc도 같은 방식)
+SELECT empno, ename, getDname(deptno), getLoc(deptno) FROM emp;
+
+-- 학생 총점 (studentAvg도 같은 방식)
+CREATE OR REPLACE FUNCTION studentTotal(pHakbun NUMBER)
+RETURN NUMBER
+IS
+    pTotal NUMBER := 0;
+BEGIN
+    SELECT kor + eng + math INTO pTotal FROM student WHERE hakbun = pHakbun;
+    RETURN pTotal;
+END;
+/
+SELECT hakbun, name, studentTotal(hakbun), studentAvg(hakbun) FROM student;
+
+DROP FUNCTION getDname;
+```
+
+- 복잡한 SQL을 함수로 만들어서 SELECT를 짧게 한다. 리턴은 1개뿐이라 값 여러 개를 받으려면 PROCEDURE의 OUT
+- SELECT 안에서 부를 함수에는 INSERT, UPDATE, DELETE를 넣지 않는다. (에러)
+- 행마다 함수가 실행돼서 행이 많으면 JOIN보다 느릴 수 있다. 장점은 속도보다 간결함, 재사용
+
+#### PROCEDURE: 작업 수행, 리턴 없음
+
+```sql
+CREATE TABLE student (
+    hakbun NUMBER,
+    name   VARCHAR2(51) CONSTRAINT std_name_nn NOT NULL,
+    kor    NUMBER(3),
+    eng    NUMBER(3),
+    math   NUMBER(3),
+    CONSTRAINT std_hakbun_pk PRIMARY KEY(hakbun),     -- 제약조건 이름: 테이블_컬럼_종류
+    CONSTRAINT std_kor_ck CHECK(kor >= 0)
+);
+CREATE SEQUENCE std_hakbun_seq START WITH 1 INCREMENT BY 1 NOCYCLE NOCACHE;
+
+-- 추가
+CREATE OR REPLACE PROCEDURE studentInsert(
+    pName student.name%TYPE,
+    pKor  student.kor%TYPE,
+    pEng  student.eng%TYPE,
+    pMath student.math%TYPE
+)
+IS
+BEGIN
+    INSERT INTO student VALUES(std_hakbun_seq.NEXTVAL, pName, pKor, pEng, pMath);
+    COMMIT;
+END;
+/
+CALL studentInsert('홍길동', 90, 80, 70);
+
+-- 수정, 삭제도 같은 방식
+CALL studentUpdate('홍길수', 90, 90, 90, 1);   -- UPDATE ... WHERE hakbun = pHakbun
+CALL studentDelete(1);                        -- DELETE ... WHERE hakbun = pHakbun
+
+DROP PROCEDURE studentDelete;
+```
+
+- CREATE부터 `/`까지 통째로 실행하면 저장(컴파일)만 된다. CALL(또는 EXEC)할 때 안의 SQL이 실행된다.
+- 오류가 나면 바로 아래에서 `SHOW ERRORS;` → 몇 번째 줄이 왜 틀렸는지 나온다.
+- 자바에서는 SQL 대신 프로시저 이름만 부른다. 그래서 SQL문이 자바 코드에 안 보인다. (CallableStatement)
+
+#### 매개변수 IN, OUT, IN OUT
+
+| 모드 | 뜻 |
+|---|---|
+| IN (생략 가능) | 값을 넣는다. SQL에 쓸 값 |
+| OUT | 값을 받아온다. 리턴이 없는 프로시저에서 결과를 받는 방법 (Call By Reference) |
+| IN OUT | 넣고 받기 둘 다 |
+
+```sql
+CREATE OR REPLACE PROCEDURE studentSelect(
+    pHakbun student.hakbun%TYPE,
+    pName   OUT student.name%TYPE,
+    pKor    OUT student.kor%TYPE
+)
+IS
+BEGIN
+    SELECT name, kor INTO pName, pKor FROM student WHERE hakbun = pHakbun;   -- OUT 변수에 결과를 채운다
+END;
+/
+
+-- SQL Developer에서 OUT 값 확인
+VARIABLE pName VARCHAR2(51);
+VARIABLE pKor NUMBER;
+EXECUTE studentSelect(2, :pName, :pKor);
+PRINT pName;
+PRINT pKor;
+```
+
+</details>
+
+<details>
+<summary>25. PL/SQL (4) TRIGGER - 입고, 출고, 재고 (12.07)</summary>
+
+INSERT, UPDATE, DELETE가 일어나면 오라클이 자동으로 실행한다. 자바에는 코드가 없다. (입고 → 재고 증가, 출고 → 재고 감소, 좋아요 → 맛집 좋아요 수 증가)
+
+```sql
+CREATE OR REPLACE TRIGGER 트리거명
+AFTER INSERT ON 테이블명             -- BEFORE 또는 AFTER / INSERT OR UPDATE OR DELETE
+FOR EACH ROW                         -- 행마다 실행
+DECLARE
+    -- 변수 선언
+BEGIN
+    -- 처리
+END;
+/
+```
+
+- `:NEW.컬럼`: 새로 들어온 값 (INSERT, UPDATE) / `:OLD.컬럼`: 바뀌기 전 값 (UPDATE, DELETE)
+- 트리거 안에서는 COMMIT을 못 쓴다. 트리거 작업은 트리거를 일으킨 INSERT와 한 묶음이라, 그 INSERT를 COMMIT하면 같이 저장되고 ROLLBACK하면 같이 취소된다.
+- 행 단위 트리거 안에서 트리거가 걸린 테이블 자신을 조회, 수정하면 에러(ORA-04091)가 날 수 있다. 그래서 보통 다른 테이블(재고)을 바꾸는 데 쓴다.
+
+#### 입고 → 재고
+
+```sql
+CREATE OR REPLACE TRIGGER 입고_trigger
+AFTER INSERT ON 입고
+FOR EACH ROW
+DECLARE
+    v_cnt NUMBER;
+BEGIN
+    SELECT COUNT(*) INTO v_cnt FROM 재고 WHERE 품번 = :NEW.품번;
+
+    IF v_cnt = 0 THEN                -- 재고에 없는 상품 → 새로 추가
+        INSERT INTO 재고 VALUES(:NEW.품번, :NEW.수량, :NEW.금액, :NEW.수량 * :NEW.금액);
+    ELSE                             -- 있는 상품 → 수량, 누적금액 증가
+        UPDATE 재고 SET
+            수량 = 수량 + :NEW.수량,
+            누적금액 = 누적금액 + (:NEW.수량 * :NEW.금액)
+        WHERE 품번 = :NEW.품번;
+    END IF;
+END;
+/
+
+INSERT INTO 입고 VALUES(100, 3, 1500);   -- 재고에 자동 반영
+COMMIT;
+```
+
+#### 출고 → 재고
+
+```sql
+CREATE OR REPLACE TRIGGER 출고_trigger
+AFTER INSERT ON 출고
+FOR EACH ROW
+DECLARE
+    v_cnt NUMBER;
+BEGIN
+    SELECT 수량 INTO v_cnt FROM 재고 WHERE 품번 = :NEW.품번;
+
+    IF :NEW.수량 > v_cnt THEN        -- 재고보다 많이 출고하면 막기 (출고 INSERT도 취소된다)
+        RAISE_APPLICATION_ERROR(-20001, '재고 부족');
+    ELSIF :NEW.수량 = v_cnt THEN     -- 남은 걸 다 출고 → 재고에서 삭제
+        DELETE FROM 재고 WHERE 품번 = :NEW.품번;
+    ELSE                             -- 일부 출고 → 수량, 누적금액 감소
+        UPDATE 재고 SET
+            수량 = 수량 - :NEW.수량,
+            누적금액 = 누적금액 - (:NEW.수량 * :NEW.금액)
+        WHERE 품번 = :NEW.품번;
+    END IF;
+END;
+/
+```
+
+- 재고에 없는 상품을 출고하면 SELECT INTO에서 NO_DATA_FOUND가 나서 출고 INSERT도 취소된다.
+- `RAISE_APPLICATION_ERROR(번호, 메시지)`: 직접 에러를 내는 것 (Java의 throw). 번호는 -20000 ~ -20999
+
+</details>
 </details>
