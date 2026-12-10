@@ -5787,5 +5787,49 @@ constraint_type: P = PRIMARY KEY, R = FOREIGN KEY, U = UNIQUE, C = CHECK, NOT NU
 | ACID | 뜻 |
 |---|---|
 | 원자성 (Atomicity) | 전부 성공하거나 전부 실패 |
-| 일관성 (Consistency) | 트랜잭션
+| 일관성 (Consistency) | 트랜잭션 전후로 데이터가 규칙(제약조건)을 지킨다 |
+| 격리성, 고립성 (Isolation) | 동시에 실행되는 트랜잭션끼리 간섭하지 않는다 |
+| 지속성 (Durability) | COMMIT된 데이터는 영구 보존 |
+
+| 명령어 | 하는 일 |
+|---|---|
+| COMMIT | 지금까지 작업 저장. 이후로는 ROLLBACK 안 된다 |
+| ROLLBACK | 마지막 COMMIT 이후 작업 전부 취소 |
+| SAVEPOINT 이름 | 중간 지점 표시 |
+| ROLLBACK TO 이름 | 그 지점 이후 작업만 취소 (트랜잭션은 계속 열려 있다) |
+
+```sql
+UPDATE product SET stock = stock - 1 WHERE id = 1;   -- 노트북
+SAVEPOINT A;
+UPDATE product SET stock = stock - 2 WHERE id = 2;   -- 마우스
+SAVEPOINT B;
+UPDATE product SET stock = stock - 3 WHERE id = 3;   -- 키보드
+
+ROLLBACK TO B;     -- 키보드만 취소 → 노트북, 마우스 유지
+-- ROLLBACK TO A;  -- 이걸 쓰면 마우스, 키보드 취소 → 노트북만 유지
+COMMIT;            -- 남은 작업 확정. 안 하면 다음 ROLLBACK 때 같이 취소된다
+```
+
+- COMMIT 안 한 데이터는 다른 접속(자바)에서 안 보인다.
+- DELETE는 ROLLBACK 가능, TRUNCATE는 자동 COMMIT이라 불가능
+
+#### 자바에서 트랜잭션
+
+JDBC는 자동 커밋이라 SQL 하나 실행할 때마다 바로 저장된다. 여러 SQL을 한 묶음으로 처리하려면 자동 커밋을 끈다.
+
+```java
+try {
+    conn.setAutoCommit(false);    // 자동 커밋 끄기
+    // SQL 1 executeUpdate()
+    // SQL 2 executeUpdate()
+    conn.commit();                // 전부 성공하면 저장
+} catch (Exception ex) {
+    conn.rollback();              // 하나라도 실패하면 전부 취소
+} finally {
+    conn.setAutoCommit(true);     // 원래대로
+    // disConnection()
+}   // rollback, setAutoCommit의 try-catch 생략
+```
+
+</details>
 </details>
