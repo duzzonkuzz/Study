@@ -5575,4 +5575,217 @@ END;
 - 설계를 먼저 하는 이유: 테이블 구조와 관계를 미리 파악해서 중복, 오류를 막는다.
 
 </details>
+<details>
+<summary>27. 데이터베이스 설계 (2) 요구사항 명세, 정규화 (12.09)</summary>
+
+전체 흐름: 벤치마킹 → 요구사항 분석 → ER 모델 → 테이블 변환 → 정규화 → 키, 제약조건 → SQL (26번)
+
+#### 데이터베이스 생명주기
+
+요구사항 분석 → 벤치마킹 (데이터 수집, 기능 분석) → 설계 → 구현 → 호스팅 (AWS, CI/CD) → 유지보수 (개선, 감시)
+
+- 요구사항 분석의 목적: 어떤 데이터를 다룰지 정하기. 비슷한 사이트를 참고하고, 거기 없는 기능(찜하기, 예약, 추천)을 더한다.
+- 산출물: 요구사항 명세서, 유스케이스 다이어그램, 클래스 다이어그램, 시퀀스 다이어그램, ERD, 플로우차트
+
+#### 요구사항 명세서
+
+| 구분 | 뜻 | 예 (음악 사이트) |
+|---|---|---|
+| 기능 요구사항 (FR) | 사용자가 쓰는 기능 | 회원가입(일반, 소셜 로그인), 마이페이지, 스트리밍, 통합 검색, 추천, 좋아요, 결제, 구독 |
+| 비기능 요구사항 (NFR) | 기능이 아닌 품질 조건 | 응답 속도(성능), 확장성, 호환성(반응형), 보안 |
+
+| ID | 기능 | 설명 | 우선순위 |
+|---|---|---|---|
+| FR-01 | 로그인 | 카카오, 네이버, 구글 로그인 | 상 |
+| FR-02 | 검색 | 가수, 곡명, 앨범 통합 검색 | 상 |
+| NFR-01 | 응답 속도 | 2초 안에 응답 | 하 |
+
+#### 성능(비기능)을 위한 SQL 습관
+
+```sql
+SELECT empno, ename, sal FROM emp WHERE sal >= 2000000;   -- * 대신 필요한 컬럼만
+
+-- 컬럼에 함수를 씌우면 인덱스를 못 쓴다 → 비교하는 값 쪽을 변환한다
+WHERE hiredate >= TO_DATE('26/01/01', 'YY/MM/DD')         -- O
+WHERE TO_CHAR(hiredate, 'YY/MM/DD') >= '26/01/01'         -- X
+```
+
+숫자 컬럼에 `no = '2'`처럼 문자를 비교하면 값 쪽('2')만 숫자로 바뀌어서 괜찮다. 반대로 문자 컬럼에 숫자를 비교하면 컬럼 전체가 TO_NUMBER로 바뀌어서 인덱스를 못 쓴다. 데이터형을 맞춰서 비교한다.
+
+#### 정규화
+
+테이블을 나눠서 중복을 없애는 과정. 목적: 중복 최소화, 이상 현상 방지, 일관성과 무결성 유지, 관리 편의
+
+| 이상 현상 | 뜻 |
+|---|---|
+| 삽입 이상 | 넣고 싶은 데이터만 넣을 수 없다 (사원이 없으면 새 부서를 못 넣는다) |
+| 수정 이상 | 중복된 데이터 중 일부만 고치면 값이 서로 달라진다 (부서명을 바꾸면 그 부서 사원 행을 전부 고쳐야 한다) |
+| 삭제 이상 | 하나를 지우면 필요한 다른 정보까지 지워진다 (부서의 마지막 사원을 지우면 부서 정보도 사라진다) |
+
+| 단계 | 규칙 | 하는 일 |
+|---|---|---|
+| 1정규화 | 한 칸에 값 하나 (원자값) | `'노트북,마우스,키보드'`를 행 3개로 나눈다 |
+| 2정규화 | 부분 종속 제거 | 기본키가 복합키일 때, 키의 일부에만 종속된 컬럼을 다른 테이블로 뺀다 |
+| 3정규화 | 이행 종속 제거 | 기본키가 아닌 컬럼에 종속된 컬럼을 다른 테이블로 뺀다 |
+
+```
+-- 1정규화 전: 한 칸에 여러 값 → 특정 상품 검색, 수정, 삭제가 어렵다
+O001  홍길동  노트북,마우스,키보드
+
+-- 1정규화 후: 값 하나씩 (기본키: 주문번호 + 상품명)
+O001  홍길동  노트북
+O001  홍길동  마우스
+O001  홍길동  키보드
+
+-- 2정규화: 고객명은 주문번호에만 종속 (부분 종속) → 분리
+회원(ID PK, 이름)
+상품(상품ID PK, 상품명)
+주문(주문ID PK, ID FK, 주문일)
+주문상세(주문ID FK, 상품ID FK, 수량)     -- PK는 (주문ID, 상품ID)
+```
+
+```
+-- 3정규화 전: 사번 → 부서번호 → 부서명 (이행 종속)
+S001  박문수  D01  개발부
+S002  홍길동  D01  개발부      -- 부서명을 바꾸면 여러 행을 고쳐야 한다
+
+-- 3정규화 후: emp, dept처럼 나눈다
+사원(사번 PK, 사원명, 부서번호 FK)
+부서(부서번호 PK, 부서명)
+```
+
+정리: 한 칸에는 값 하나 → 다른 것에 딸린 정보는 테이블을 나눈다 → 나눈 테이블은 FK로 연결하고, 조회할 때 JOIN
+
+</details>
+<details>
+<summary>28. 데이터베이스 설계 (3) 정리, 답변형 게시판 테이블 (12.10)</summary>
+
+#### 프로젝트 구조
+
+아키텍트 → PM (프로젝트 관리) → PL (파트 리더) → 파트별 개발자: DB, 화면(View), 백엔드
+
+데이터베이스 설계는 요구사항을 분석해서 데이터를 체계적으로 구조화하는 일이다.
+
+#### 설계 5단계 정리
+
+| 단계 | 하는 일 |
+|---|---|
+| 요구사항 분석 | 필요한 기능(메뉴, 버튼)과 저장할 데이터(화면에 출력할 것) 파악 |
+| 벤치마킹 | 비슷한 서비스 여러 개를 조사해서 기능, 데이터, 화면 참고 |
+| 개념적 설계 | 엔티티, 속성, 관계, 식별자(PK) → ER 모델 |
+| 논리적 설계 | 엔티티를 테이블로 변환, 컬럼, PK, FK 결정, 정규화 |
+| 물리적 설계 | 데이터형, 인덱스, 보안(뷰), 시퀀스 |
+
+| 비기능 요구사항 | 예 |
+|---|---|
+| 성능 | 상품 검색을 빠르게 → 인덱스 |
+| 보안 | 비밀번호 암호화 |
+| 확장성 | 사용자, 데이터가 늘어나도 대응 |
+| 가용성 | 장애가 나도 서비스 유지, 백업과 복구 |
+
+#### 답변형 게시판 (글에 글로 답하는 계층형)
+
+```
+                        group_id  group_step  group_tab  no  root  depth
+AAAAA                      2          0           0       1    0     3
+  └ RRRRRR                 2          1           1       9    1     0
+  └ BBBBBB                 2          2           1       2    1     1
+      └ CCCCCC             2          3           2       3    2     0
+  └ DDDDDD                 2          4           1       4    1     1
+      └ PPPPPP             2          5           2       5    4     0
+TTTTTT                     1          0           0       6    0     1
+  └ UUUUUU                 1          1           1       7    6     1
+      └ OOOOOO             1          2           2       8    7     0
+```
+
+| 컬럼 | 뜻 |
+|---|---|
+| group_id | 원글과 그 답글들이 같은 번호를 가진다 |
+| group_step | 그룹 안에서 출력 순서 |
+| group_tab | 들여쓰기 단계 (원글 0, 답글 1, 답글의 답글 2) |
+| root | 바로 위 글(부모) 번호 |
+| depth | 바로 아래 달린 답글 수 (답글이 있는 글을 지울 때 확인용) |
+
+- 목록 출력: `ORDER BY group_id DESC, group_step ASC` → 최신 원글이 위, 그 아래 답글이 순서대로
+- 답글 달 때 순서 (SQL 여러 개가 한 묶음이라 트랜잭션으로 처리한다, 29번)
+  1. 부모 글의 group_id, group_step, group_tab 조회
+  2. 같은 그룹에서 부모보다 뒤에 있는 글의 group_step을 +1 (자리 만들기)
+  3. 답글 INSERT: group_id는 부모와 같게, group_step과 group_tab은 부모 + 1, root는 부모 번호
+  4. 부모 글의 depth + 1
+
+```sql
+CREATE TABLE QnABoard (
+    no         NUMBER,
+    name       VARCHAR2(51)   CONSTRAINT qb_name_nn NOT NULL,
+    subject    VARCHAR2(4000) CONSTRAINT qb_sub_nn NOT NULL,
+    content    CLOB           CONSTRAINT qb_content_nn NOT NULL,
+    pwd        VARCHAR2(10)   CONSTRAINT qb_pwd_nn NOT NULL,
+    regdate    DATE   DEFAULT SYSDATE,
+    hit        NUMBER DEFAULT 0,
+    group_id   NUMBER,
+    group_step NUMBER DEFAULT 0,
+    group_tab  NUMBER DEFAULT 0,
+    root       NUMBER DEFAULT 0,
+    depth      NUMBER DEFAULT 0,
+    CONSTRAINT qb_no_pk PRIMARY KEY(no)
+);
+```
+
+#### 댓글형: 게시판 + 댓글 테이블 (FK)
+
+```sql
+CREATE TABLE reply (
+    no      NUMBER,
+    rno     NUMBER,                  -- 어느 게시글의 댓글인지
+    id      VARCHAR2(20),            -- 누가 썼는지
+    name    VARCHAR2(51) CONSTRAINT reply_name_nn NOT NULL,
+    msg     CLOB         CONSTRAINT reply_msg_nn NOT NULL,
+    regdate DATE DEFAULT SYSDATE,
+    CONSTRAINT reply_no_pk PRIMARY KEY(no),
+    CONSTRAINT reply_rno_fk FOREIGN KEY(rno) REFERENCES replyboard(no),
+    CONSTRAINT reply_id_fk  FOREIGN KEY(id)  REFERENCES member(id)
+);
+```
+
+- FK가 참조하는 테이블(replyboard, member)이 먼저 있어야 하고, 참조하는 컬럼은 PK나 UNIQUE여야 한다.
+- 댓글이 달린 게시글을 지우면 "자식 레코드가 발견되었습니다" 에러가 난다. 게시글을 지울 때 댓글도 같이 지우려면 `REFERENCES replyboard(no) ON DELETE CASCADE`
+
+#### 데이터 사전: 오라클이 객체 정보를 저장해둔 곳
+
+| 뷰 | 내용 |
+|---|---|
+| user_tables | 테이블 |
+| user_constraints | 제약조건 |
+| user_sequences | 시퀀스 |
+| user_views | 뷰 |
+| user_indexes | 인덱스 |
+| user_source | 함수, 프로시저, 트리거 소스 |
+
+```sql
+SELECT constraint_name, constraint_type
+FROM user_constraints
+WHERE table_name = 'QNABOARD';       -- 이름은 대문자
+```
+
+constraint_type: P = PRIMARY KEY, R = FOREIGN KEY, U = UNIQUE, C = CHECK, NOT NULL
+
+</details>
+
+<details>
+<summary>29. 트랜잭션 COMMIT, ROLLBACK, SAVEPOINT (12.10)</summary>
+
+하나의 논리적인 작업을 이루는 SQL 묶음. 전부 성공하면 저장(COMMIT), 하나라도 실패하면 전부 취소(ROLLBACK)
+
+```
+계좌 이체 = A 계좌 -10만 원 + B 계좌 +10만 원
+→ 둘 다 성공해야 정상. A에서만 빠지고 B에 안 들어가면 안 된다
+```
+
+- DML(INSERT, UPDATE, DELETE)에만 적용된다. DDL은 자동 COMMIT (18번)
+- 금융, 공공기관처럼 데이터 정확성이 중요한 곳에서 특히 중요하다.
+
+| ACID | 뜻 |
+|---|---|
+| 원자성 (Atomicity) | 전부 성공하거나 전부 실패 |
+| 일관성 (Consistency) | 트랜잭션
 </details>
