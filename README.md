@@ -5832,4 +5832,221 @@ try {
 ```
 
 </details>
+<details>
+<summary>56. 람다식, 함수형 인터페이스 (12.14)</summary>
+
+메소드를 이름 없이 `(매개변수) -> 실행문`으로 짧게 쓰는 방법 (JDK 1.8부터). 익명 클래스(31번)를 짧게 쓴 것이라고 보면 된다.
+
+```java
+// 익명 클래스
+Runnable r1 = new Runnable() {
+    public void run() { System.out.println("실행"); }
+};
+// 람다
+Runnable r2 = () -> System.out.println("실행");
+```
+
+#### 문법
+
+| 경우 | 람다 |
+|---|---|
+| 매개변수 없음 | `() -> System.out.println("hi")` |
+| 매개변수 1개 | `s -> System.out.println(s)` (괄호 생략 가능) |
+| 매개변수 2개 | `(a, b) -> a + b` |
+| 실행문 여러 줄 | `(a, b) -> { int c = a + b; return c; }` |
+
+리턴: 한 줄이면 `{ }`와 return을 같이 생략한다. `{ }`를 쓰면 return이 꼭 있어야 한다. (`(a, b) -> { a + b }`는 에러)
+
+#### 함수형 인터페이스: 람다를 담는 타입
+
+추상 메소드가 딱 1개인 인터페이스. `@FunctionalInterface`를 붙이면 2개 이상일 때 컴파일 에러로 알려준다. default, static 메소드는 있어도 된다.
+
+```java
+@FunctionalInterface
+interface Calc {
+    int calc(int a, int b);                           // 추상 메소드 1개
+    default int sum(int a, int b) { return a + b; }   // default는 있어도 된다
+}
+
+Calc add = (a, b) -> a + b;              // calc()를 구현한 것
+Calc div = (a, b) -> a / b;
+System.out.println(add.calc(10, 20));    // 30
+System.out.println(div.sum(10, 3));      // 13 (default 메소드 호출)
+```
+
+직접 만드는 일은 드물고, 자바에 이미 있는 걸 쓴다. (java.util.function)
+
+| 인터페이스 | 메소드 | 하는 일 | 예 |
+|---|---|---|---|
+| `Consumer<T>` | `accept(T)` | 받기만 하고 리턴 없음 (소비) | `s -> System.out.println(s)` |
+| `Supplier<T>` | `get()` | 매개변수 없이 값을 돌려줌 (공급) | `() -> 100` |
+| `Function<T, R>` | `apply(T)` | 받아서 다른 값으로 바꿔 리턴 (변환) | `n -> n * 2` |
+| `Predicate<T>` | `test(T)` | 조건 검사, boolean 리턴 | `n -> n >= 60` |
+
+스트림(57번)의 filter는 Predicate, map은 Function, forEach는 Consumer를 받는다.
+
+#### 메소드 참조 `::`
+
+람다가 메소드 하나만 부를 때 더 짧게 쓴다.
+
+| 람다 | 메소드 참조 |
+|---|---|
+| `s -> System.out.println(s)` | `System.out::println` |
+| `u -> u.getName()` | `User::getName` |
+| `(a, b) -> a.compareTo(b)` | `String::compareTo` |
+| `(a, b) -> Integer.sum(a, b)` | `Integer::sum` |
+
+#### 주의
+
+람다 안에서 바깥 지역변수는 읽기만 되고 바꿀 수 없다. (한 번도 안 바뀌는 변수 = 사실상 final)
+
+```java
+int num = 10;
+Runnable r1 = () -> System.out.println(num);   // O 읽기
+Runnable r2 = () -> { num = 20; };             // X 컴파일 에러
+```
+
+- 익명 클래스와 차이: 익명 클래스는 `클래스$1.class` 파일이 따로 생기고 람다는 안 생긴다. 람다 안의 `this`는 람다를 감싼 바깥 객체다.
+- 장점: 코드가 짧다, 컬렉션 처리가 편하다 / 단점: 길어지면 읽기 어렵다, 디버깅과 예외 처리가 불편하다
+
+</details>
+
+<details>
+<summary>57. 스트림 Stream (12.14)</summary>
+
+컬렉션 데이터를 for + if 없이 처리하는 방법. 람다는 코드를 짧게, 스트림은 데이터 처리를 짧게 한다.
+
+```
+컬렉션.stream()  →  중간 연산 (filter, map ...)  →  최종 연산 (forEach, collect ...)
+  데이터 꺼내기         조건, 변환 (여러 개 연결)          출력, 모으기
+```
+
+```java
+List<Integer> list = Arrays.asList(1, 2, 3, 4, 5, 6, 7);
+
+// for + if
+for (int i : list) {
+    if (i % 2 == 0) {                  // filter
+        System.out.println(i * i);     // map + forEach
+    }
+}
+// 스트림
+list.stream()
+    .filter(n -> n % 2 == 0)           // 짝수만 (조건)
+    .map(n -> n * n)                   // 제곱으로 바꾸기 (변환)
+    .forEach(System.out::println);     // 4 16 36
+```
+
+| 중간 연산 | 하는 일 | SQL로 치면 |
+|---|---|---|
+| `filter(조건)` | 조건에 맞는 것만 | WHERE |
+| `map(변환)` | 값을 바꾸기 (king → KING, 객체 → 이름) | SELECT 컬럼, 함수 |
+| `sorted()` | 정렬 | ORDER BY |
+| `distinct()` | 중복 제거 | DISTINCT |
+| `skip(n)`, `limit(n)` | 앞에서 n개 건너뛰기, n개만 | OFFSET, FETCH |
+
+| 최종 연산 | 하는 일 |
+|---|---|
+| `forEach(동작)` | 하나씩 처리 |
+| `collect(Collectors.toList())` | 결과를 List로 모으기 |
+| `count()` | 개수 |
+| `reduce(초기값, 누적식)` | 누적 계산 (합계) |
+| `max(비교기)`, `min(비교기)` | 최대, 최소 (Optional로 리턴) |
+
+- 최종 연산을 호출해야 중간 연산이 실제로 실행된다. (지연 실행)
+- 스트림은 한 번 쓰면 끝이다. 다시 쓰려면 `list.stream()`을 새로 만든다.
+- 페이지 나누기: `.skip((page - 1) * 10).limit(10)`
+
+#### 예제 (회원, 주문)
+
+```java
+// 성인 회원만 List로 모으기
+List<User> adults = users.stream()
+                         .filter(u -> u.getAge() >= 18)
+                         .collect(Collectors.toList());
+
+// 이름만 뽑기
+List<String> names = users.stream()
+                          .map(User::getName)
+                          .collect(Collectors.toList());
+
+// 특정 회원 주문만 (WHERE name = ?)
+List<Order> myOrders = orders.stream()
+                             .filter(o -> o.getUserName().equals(name))
+                             .collect(Collectors.toList());
+
+// 총 주문 금액 (SUM)
+int total = orders.stream()
+                  .map(Order::getPrice)
+                  .reduce(0, Integer::sum);      // 0부터 시작해서 하나씩 더한다
+// orders.stream().mapToInt(Order::getPrice).sum(); 도 같다
+
+// 회원별 주문 합계 (GROUP BY name + SUM)
+Map<String, Integer> result = orders.stream()
+        .collect(Collectors.groupingBy(Order::getUserName,
+                                       Collectors.summingInt(Order::getPrice)));
+
+// 가장 큰 주문 1건 (MAX)
+Optional<Order> maxOrder = orders.stream()
+                                 .max(Comparator.comparing(Order::getPrice));
+maxOrder.ifPresent(o -> System.out.println(o.getPrice()));   // 값이 있을 때만 실행
+
+// 정렬: compareTo는 앞이 작으면 음수, 크면 양수, 같으면 0 → 가나다순
+List<String> list = Arrays.asList("박문수", "이순신", "홍길동");
+list.sort(String::compareTo);
+```
+
+- `Optional`: 결과가 없을 수도(null) 있는 값을 감싼 것. `ifPresent`로 값이 있을 때만 꺼내서 NullPointerException을 막는다.
+- 회원 5명 합계를 for문 + 변수 5개로 따로 구하던 코드가 groupingBy 한 줄이 된다.
+
+#### List 만들기
+
+| 방법 | 특징 |
+|---|---|
+| `Arrays.asList(1, 2, 3)` | 크기 고정. 값 변경, 정렬은 되고 add, remove는 에러 |
+| `List.of(1, 2, 3)` | 완전히 변경 불가. 정렬도 에러 |
+| `new ArrayList<>(List.of(1, 2, 3))` | 자유롭게 추가, 삭제 가능 |
+
+#### 활용: 파일, 웹 데이터 + 스트림
+
+```java
+class MusicManager {
+    static List<Music> list = new ArrayList<>();
+    static {               // static 블록: 클래스가 처음 쓰일 때 한 번 실행 → 데이터를 미리 읽어둔다
+        // 파일을 한 줄씩 읽어서 | 로 자르고 Music에 담아 list에 추가
+    }
+}
+
+// 제목 검색
+MusicManager.list.stream()
+    .filter(m -> m.getTitle().contains(title))
+    .forEach(m -> System.out.println(m.getNo() + "." + m.getTitle()));
+```
+
+웹에서 JSON 읽기 (영화진흥위원회 박스오피스, json-simple 라이브러리)
+
+```java
+URL url = new URI(strUrl).toURL();
+HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream()));
+// 한 줄씩 읽어서 문자열 하나로 합친다
+
+JSONParser jp = new JSONParser();
+JSONArray root = (JSONArray) jp.parse(data);         // [ ] → 배열
+for (int i = 0; i < root.size(); i++) {
+    JSONObject obj = (JSONObject) root.get(i);       // { } → 객체 하나
+    m.setRank((int) (long) obj.get("rank"));         // 숫자는 Long으로 들어온다
+    m.setMovieNm((String) obj.get("movieNm"));
+}
+
+// 장르에 애니메이션이 들어간 영화만
+list.stream()
+    .filter(m -> m.getGenre().contains("애니메이션"))
+    .forEach(m -> System.out.println(m.getMovieNm()));
+```
+
+- JSON `[{"rank":1, "movieNm":"..."}, {...}]`: `[ ]`는 배열(ArrayList, CURSOR), `{ }`는 객체 하나(VO, ROW)
+- static 변수는 `MusicManager.list`처럼 클래스 이름으로 쓴다. 객체를 안 만들어도 static 블록은 실행된다.
+
+</details>
 </details>
