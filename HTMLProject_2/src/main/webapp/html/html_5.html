@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Insert title here</title>
+</head>
+<body>
+ <h3>colspan 처리 (가로통합)</h3>
+ <table border=1 bordercolor=black>
+ 
+ <thead>
+ <tr>
+   <th>이름</th>
+    <th>주소</th>
+     <th>전화</th>
+ </tr>
+ 
+ </thead>
+ 
+ <tbody>
+ <tr>
+ <td>홍길동</td>
+ <td>서울</td>
+ <td>01011111111</td>
+ </tr>
+  <tr>
+ <td>홍길동</td>
+ <td>서울</td>
+ <td>01011111111</td>
+ </tr>
+  <tr>
+ <td>홍길동</td>
+ <td>서울</td>
+ <td>01011111111</td>
+ </tr>
+  <tr>
+ <td>홍길동</td>
+ <td>서울</td>
+ <td>01011111111</td>
+ </tr>
+ 
+ </tbody>
+ 
+ <tfoot>
+ <tr>
+ <td align="right" colspan="3"> <!-- align 수평정렬 : left(default) right center 
+ valign수직정렬 : top mid bottom -->
+ <a href='#'>홈으로</a>
+ </td>
+ </tr>
+ </tfoot>
+ 
+ 
+ </table>
+ <h3>rowspan</h3>
+ <table border=1 bordercolor=black>
+ <thead>
+ <tr>
+ <th>요일</th>
+  <th>시간</th>
+   <th>과목</th>
+ 
+ </tr>
+ </thead>
+ <tbody>
+ <tr>
+ <td rowspan="2">워룡일</td>
+ <td>9시</td>
+ <td>html</td>
+ </tr>
+ 
+ <tr>
+
+ <td>13시</td>
+ <td>css</td>
+ </tr>
+ <tr>
+ <td>tues</td>
+ <td>9시</td>
+ <td>java</td>
+ </tr>
+ 
+ </tbody>
+ 
+ 
+ </table>
+</body>
+</html>
