@@ -6049,4 +6049,303 @@ list.stream()
 - static 변수는 `MusicManager.list`처럼 클래스 이름으로 쓴다. 객체를 안 만들어도 static 블록은 실행된다.
 
 </details>
+<details>
+<summary><b>Web</b></summary>
+
+<details>
+<summary>01. 인터넷과 웹, HTML 기본 구조 (12.16)</summary>
+
+#### 인터넷과 웹
+
+| 구분 | 뜻 |
+|---|---|
+| 인터넷 | 전 세계 컴퓨터를 연결하는 통신망 (TCP/IP 기반) |
+| 웹 (WWW) | 인터넷 위에서 동작하는 정보 서비스. 하이퍼링크로 문서를 연결한다 |
+| IP 주소 | 네트워크 장치의 구분 번호 |
+| DNS | 도메인 이름(naver.com)을 IP 주소로 바꿔준다 |
+| HTTP / HTTPS | 브라우저와 서버가 데이터를 주고받는 규칙 (HTTPS는 암호화) |
+
+- HTML은 뼈대, CSS는 디자인, JavaScript는 동작을 맡는다.
+- 웹 표준: 브라우저(크롬, 엣지, 사파리 등)가 같은 문법을 따르도록 정한 규칙. HTML, CSS는 정해진 태그와 속성만 쓸 수 있다.
+- 클라이언트(브라우저)가 요청하면 서버(자바)가 처리해서 HTML로 응답한다.
+
+| HTTP 상태 코드 | 뜻 |
+|---|---|
+| 200 | 정상 |
+| 400 | 잘못된 요청 (보낸 데이터가 다름) |
+| 401 / 403 | 인증 필요 / 접근 거부 |
+| 404 | 파일 없음 (경로 오류) |
+| 500 | 서버 내부 오류 (자바 코드 에러) |
+
+#### HTML5
+
+이전 태그를 그대로 쓰면서 의미 있는 태그를 추가했다. 시맨틱 태그(`header`, `nav`, `section`), `video`, `audio`, `canvas`, 웹 스토리지(localStorage, sessionStorage), 드래그 앤 드롭
+
+#### 기본 구조
+
+```html
+<!DOCTYPE html>                  <!-- HTML5 문서 -->
+<html>
+<head>                           <!-- 설정. 화면에 안 나온다 -->
+  <meta charset="UTF-8">         <!-- 한글 설정 -->
+  <title>탭 이름</title>
+  <style> h1 { color: red; } </style>                 <!-- 디자인 (CSS) -->
+  <script> function click1() { alert("클릭"); } </script>  <!-- 동작 (JS) -->
+</head>
+<body>                           <!-- 화면에 출력되는 부분 -->
+  <button onclick="click1()">Hello HTML5</button>
+</body>
+</html>
+```
+
+| 용어 | 뜻 | 자바로 치면 |
+|---|---|---|
+| 태그 | `<h1>`, `</h1>` 같은 명령어 | 클래스 |
+| 속성 | 태그에 주는 값 (`<a href="주소">`) | 멤버변수 |
+| 요소 | 여는 태그 + 내용 + 닫는 태그 (`<h1>제목</h1>`) | 객체 |
+
+- 단독 태그(닫는 태그 없음): `<br>`, `<hr>`, `<img>`, `<input>`
+- 태그와 속성은 소문자, 속성 값은 큰따옴표로 감싼다.
+- CSS, JS를 넣는 위치: 인라인(`style=""`, `onclick=""`) / 내부(`<style>`, `<script>`) / 외부 파일(`<link>`, `<script src="">`)
+- HTML, CSS는 틀려도 에러 없이 화면만 이상해진다. JS 에러는 F12 → Console에서 확인
+
+</details>
+
+<details>
+<summary>02. HTML 태그 - 글자, 링크, 이미지, 동영상, 목록 (12.16)</summary>
+
+#### block과 inline
+
+| 종류 | 출력 | 예 |
+|---|---|---|
+| block | 한 줄 전체를 차지 (println) | `h1~h6`, `p`, `pre`, `hr`, `ul`, `ol`, `table`, `div`, `blockquote` |
+| inline | 내용 크기만큼만 차지 (print) | `a`, `b`, `strong`, `span`, `img`, `input`, `iframe` |
+
+#### 글자 태그
+
+| 태그 | 쓰임 |
+|---|---|
+| `<h1>` ~ `<h6>` | 제목 (주로 h1, h3) |
+| `<br>` | 줄바꿈 |
+| `<p>` | 문단 |
+| `<pre>` | 쓴 그대로 출력 (줄바꿈, 공백 유지) → 상세보기, 줄거리 |
+| `<hr>` | 가로선 |
+| `<b>`, `<strong>` | 굵게 / 중요한 내용 강조 |
+| `<i>`, `<em>` | 기울임 / 강조 |
+| `<sup>`, `<sub>` | 위첨자(new, 특가), 아래첨자 |
+| `<del>`, `<ins>` | 취소선(할인 전 가격), 밑줄 |
+| `<mark>`, `<small>` | 형광 표시, 작은 글씨 |
+| `<blockquote>`, `<address>` | 인용문, 연락처 정보 |
+
+`<font>`, `<marquee>`는 HTML5에서 더 이상 쓰지 않는 태그다. 색, 크기, 글꼴은 CSS(`style="color:red"`)로 바꾼다.
+
+#### 특수 문자
+
+| 코드 | 문자 | 쓰임 |
+|---|---|---|
+| `&nbsp;` | 공백 | 버튼 사이 띄우기, 답글 들여쓰기 |
+| `&lt;` `&gt;` | `<` `>` | 이전 / 다음 |
+| `&laquo;` `&raquo;` | « » | 페이지 나누기 (이전 10, 다음 10) |
+| `&amp;` | & | |
+
+#### 링크 `<a>`
+
+```html
+<a href="https://www.naver.com" target="_blank">네이버</a>   <!-- _blank: 새 창, _self: 현재 창(기본) -->
+
+<a href="#b">B로 이동</a>  ...  <pre id="b">...</pre>        <!-- 같은 페이지 안에서 id 위치로 이동 -->
+```
+
+- 화면 UI에서 가장 많이 쓴다. GET 방식으로만 이동한다. (JS는 `location.href`, 자바는 `sendRedirect`)
+- CSS로 밑줄 없애기: `a { text-decoration: none; }`, 마우스 올리면 `a:hover { ... }`
+
+#### 이미지, 동영상
+
+```html
+<img src="../images/r1.jpg">                                  <!-- 프로젝트 폴더 안 이미지 -->
+<img src="https://recipe1.ezmember.co.kr/...jpg">             <!-- 원격 이미지 (크롤링한 주소) -->
+<img src="..." onerror="this.src='no-image.jpg'">             <!-- 이미지가 없을 때 대체 -->
+
+<iframe src="https://www.youtube.com/embed/유튜브키" width="500" height="450"></iframe>   <!-- 유튜브 -->
+<iframe src="html_10.html" width="700" height="600"></iframe>                          <!-- 다른 HTML 포함 -->
+```
+
+- `<iframe>`은 닫는 태그 `</iframe>`가 꼭 있어야 한다.
+- 다른 화면을 포함하는 기능은 나중에 JSP `<jsp:include>`, Thymeleaf로 한다.
+
+#### 목록
+
+```html
+<ul>                <!-- 순서 없음 → 메뉴 -->
+  <li>홍길동</li>
+  <li>박문수</li>
+</ul>
+
+<ol>                <!-- 순서 있음 (1, 2, 3) → 시험 보기 -->
+  <li>자바</li>
+  <li>오라클</li>
+</ol>
+
+<dl>                <!-- 제목 + 설명 → 상세보기 -->
+  <dt>자바</dt>
+  <dd>데이터 관리 (오라클, 브라우저 연동)</dd>
+</dl>
+```
+
+`<li>` 안에 다른 목록을 넣으면 중첩 목록이 된다.
+
+#### 다음에 배울 태그
+
+표 `<table>`, 입력 `<input>`(text, password, radio, checkbox, file, date ...), `<textarea>`, `<select>`, 화면 분할 `<div>`, `<span>`
+
+</details>
+
+</details>
+<details>
+<summary>03. 목록 보충, 테이블 (12.17)</summary>
+
+#### 목록 보충
+
+```html
+<ol type="A">          <!-- A, B, C 순서 (type="1", "a", "I"도 있다) -->
+  <li>벤치마킹</li>
+  <li>요구사항 분석</li>
+</ol>
+
+<ol reversed>          <!-- 3, 2, 1 거꾸로 -->
+  <li>3단계</li>
+  <li>2단계</li>
+</ol>
+
+<!-- 가로 메뉴: li는 block이라 세로로 나오는데, inline으로 바꾸면 한 줄로 -->
+<ul>
+  <li style="display: inline;">홈</li>
+  <li style="display: inline;">회원가입</li>
+  <li style="display: inline;">커뮤니티</li>
+</ul>
+```
+
+#### 테이블: 목록 출력에 가장 많이 쓴다
+
+| 태그 | 뜻 |
+|---|---|
+| `<table>` | 표 전체 |
+| `<tr>` | 한 줄 (행) |
+| `<th>` | 제목 칸 (굵게, 가운데 정렬) |
+| `<td>` | 데이터 칸 |
+| `<thead>`, `<tbody>`, `<tfoot>` | 제목 / 내용 / 요약 부분 나누기 |
+
+```html
+<table border="1">
+  <thead>
+    <tr>
+      <th>이름</th><th>주소</th><th>전화</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>홍길동</td><td>서울</td><td>010-1111-1111</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td colspan="3" style="text-align: right;"><a href="#">홈으로</a></td>   <!-- 칸 3개를 가로로 합치기 -->
+    </tr>
+  </tfoot>
+</table>
+
+<table border="1">
+  <tr>
+    <td rowspan="2">월요일</td>    <!-- 칸 2개를 세로로 합치기 -->
+    <td>9시</td><td>html</td>
+  </tr>
+  <tr>
+    <td>13시</td><td>css</td>       <!-- 위에서 합쳐졌으니 요일 칸은 안 쓴다 -->
+  </tr>
+</table>
+```
+
+- colspan: 가로 합치기 / rowspan: 세로 합치기. 합쳐진 만큼 다음 줄의 `<td>` 개수를 줄인다.
+- 정렬은 CSS로: 가로 `text-align: left / center / right`, 세로 `vertical-align: top / middle / bottom`
+
+</details>
+
+<details>
+<summary>04. JSP - 맛집 목록, 상세보기 (12.17)</summary>
+
+JSP = HTML 안에 자바 코드를 넣은 파일. 서버(Tomcat)가 자바를 실행해서 결과를 HTML로 만들어 브라우저에 보낸다. 오라클 데이터는 기존 FoodDAO, FoodVO(21번)를 그대로 쓴다.
+
+| 문법 | 뜻 |
+|---|---|
+| `<%@ page import="java.util.*, com.sist.dao.*" %>` | 지시자. 인코딩, import 설정 |
+| `<% 자바 코드 %>` | 스크립트릿. 자바 실행 (변수, for, if) |
+| `<%= 값 %>` | 표현식. 값을 화면에 출력 (`out.print`) |
+
+#### 목록 (list.jsp)
+
+```jsp
+<%
+    String strPage = request.getParameter("page");   // list.jsp?page=2 → "2"
+    if (strPage == null)                             // 처음 들어오면 page가 없다
+        strPage = "1";
+    int curpage = Integer.parseInt(strPage);
+    List<FoodVO> list = FoodDAO.getInstance().foodListData(curpage);
+%>
+<div class="row">
+<% for (FoodVO vo : list) { %>                      <!-- 자바 for문 안에 HTML 반복 -->
+  <div class="col-md-3">
+    <a href="detail.jsp?no=<%= vo.getNo() %>">        <!-- 클릭하면 번호를 들고 상세보기로 -->
+      <img src="http://menupan.com<%= vo.getPoster() %>" style="width:245px; height:200px">
+      <p><%= vo.getName() %></p>
+    </a>
+  </div>
+<% } %>
+</div>
+```
+
+- `request.getParameter("이름")`: 주소 뒤 `?이름=값`(쿼리스트링)이나 form으로 보낸 값을 받는다. 항상 String으로 온다.
+- 자바 Swing에서 JLabel에 이미지를 넣던 목록(21번)이 브라우저에서는 `<img>` 반복이 된다.
+
+#### 상세보기 (detail.jsp)
+
+```jsp
+<%
+    String no = request.getParameter("no");          // detail.jsp?no=5
+    FoodVO vo = FoodDAO.getInstance().foodDetailData(Integer.parseInt(no));
+%>
+<table class="table">
+  <tr>
+    <td rowspan="8"><img src="http://menupan.com<%= vo.getPoster() %>"></td>
+    <td colspan="2"><h3><%= vo.getName() %> <span style="color:orange"><%= vo.getScore() %></span></h3></td>
+  </tr>
+  <tr>
+    <th>주소</th><td><%= vo.getAddress() %></td>
+  </tr>
+  ...
+</table>
+<button onclick="history.back()">목록</button>     <!-- 뒤로가기 -->
+```
+
+- 포스터 칸은 rowspan="8"로 세로 8줄을 합치고, 오른쪽에 정보를 한 줄씩 넣는다.
+
+#### Bootstrap, 카카오 지도
+
+- Bootstrap: CSS를 직접 안 짜고 class 이름으로 디자인한다. `<link>`로 불러온 뒤 `container`, `row`, `col-md-3`(한 줄 12칸 중 3칸 → 4개씩), `thumbnail`, `table`, `btn` 같은 class를 쓴다.
+- 카카오 지도 API: 주소로 좌표를 찾아서 지도에 마커를 표시한다. 주소 자리에 `'<%= vo.getAddress() %>'`를 넣어서 가게마다 지도가 바뀐다.
+
+```javascript
+geocoder.addressSearch('<%= vo.getAddress() %>', function(result, status) {
+    if (status === kakao.maps.services.Status.OK) {
+        var coords = new kakao.maps.LatLng(result[0].y, result[0].x);   // 주소 → 좌표
+        new kakao.maps.Marker({ map: map, position: coords });            // 마커 표시
+        map.setCenter(coords);                                            // 지도 중심 이동
+    }
+});
+```
+
+- 글자 넘치면 ...으로 자르기: `overflow: hidden; white-space: nowrap; text-overflow: ellipsis;`
+- 지금은 JSP 안에 자바 코드가 섞여 있다. 나중에 MVC, Spring에서는 자바 처리와 화면을 나눈다.
+
+</details>
+
 </details>
