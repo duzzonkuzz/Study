@@ -6049,6 +6049,9 @@ list.stream()
 - static 변수는 `MusicManager.list`처럼 클래스 이름으로 쓴다. 객체를 안 만들어도 static 블록은 실행된다.
 
 </details>
+
+</details>
+
 <details>
 <summary><b>Web</b></summary>
 
