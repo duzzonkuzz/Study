@@ -6203,7 +6203,6 @@ list.stream()
 
 </details>
 
-</details>
 <details>
 <summary>03. 목록 보충, 테이블 (12.17)</summary>
 
