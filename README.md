@@ -6349,5 +6349,158 @@ geocoder.addressSearch('<%= vo.getAddress() %>', function(result, status) {
 - 지금은 JSP 안에 자바 코드가 섞여 있다. 나중에 MVC, Spring에서는 자바 처리와 화면을 나눈다.
 
 </details>
+<details>
+<summary>05. id와 class, figure, 입력 태그 (12.18)</summary>
 
+#### 모든 태그가 가지는 속성
+
+| 속성 | 뜻 | CSS, jQuery, Jsoup에서 |
+|---|---|---|
+| `id` | 태그 구분자. 한 페이지에 하나만 (중복 X) | `#a` |
+| `class` | 태그 구분자. 여러 태그에 같은 이름 가능 | `.b` |
+| `style` | 그 태그에만 CSS 적용 | |
+
+자바 크롤링에서 쓰던 `doc.select("table.list-wrap")`의 `.`이 이 class다.
+
+#### img 속성, figure
+
+| 속성 | 뜻 |
+|---|---|
+| `src` | 이미지 경로 (폴더 또는 원격 주소) |
+| `alt` | 이미지가 안 나올 때 대신 보이는 글자 (시각장애인용 화면 낭독기도 읽는다) |
+| `title` | 마우스를 올리면 뜨는 풍선 도움말 |
+| `width`, `height` | 크기 |
+
+```html
+<figure>                                   <!-- 이미지 + 설명을 하나로 묶기 → 상품 목록 -->
+  <img src="https://recipe1.ezmember.co.kr/...jpg" alt="레시피">
+  <figcaption>애호박 볶음 레시피</figcaption>
+</figure>
+```
+
+#### 입력 태그
+
+| 태그 | 모양 |
+|---|---|
+| `<input type="text">` | 한 줄 입력 (ID, 이름, 주소) |
+| `<input type="password">` | 비밀번호 (●●●) |
+| `<input type="email">` | 이메일. 전송할 때 형식 검사 |
+| `<input type="radio">` | 하나만 선택 (성별) |
+| `<input type="checkbox">` | 여러 개 선택 (취미) |
+| `<input type="date">` | 달력 |
+| `<input type="file">` | 파일 업로드 |
+| `<input type="number" min="1" max="100">` | 숫자 증감 (Spinner) |
+| `<input type="range" min="1" max="100">` | 슬라이더 |
+| `<input type="hidden">` | 화면에 안 보이고 값만 보낼 때 (글 번호 등) |
+| `<textarea rows="10" cols="50"></textarea>` | 여러 줄 입력 |
+| `<select>` + `<option>` | 선택 목록 (콤보박스) |
+
+```html
+<!-- radio는 name이 같아야 그중 하나만 선택된다. name이 없으면 둘 다 선택되고 해제도 안 된다 -->
+<input type="radio" name="sex" checked>남자     <!-- checked: 처음부터 선택 -->
+<input type="radio" name="sex">여자
+
+<select multiple>                    <!-- multiple: 여러 개 선택 -->
+  <option>자바</option>
+  <option>오라클</option>
+</select>
+
+<select>
+  <optgroup label="백엔드">           <!-- 선택 목록 그룹 나누기 -->
+    <option>자바</option>
+    <option>스프링부트</option>
+  </optgroup>
+  <optgroup label="프론트엔드">
+    <option>HTML</option>
+  </optgroup>
+</select>
+
+<fieldset>                           <!-- 입력창을 테두리로 묶기 -->
+  <legend>기본 정보</legend>          <!-- 테두리 위 제목 -->
+  이름: <input type="text" placeholder="이름 입력">   <!-- placeholder: 비어 있을 때 보이는 안내 글자 -->
+</fieldset>
+```
+
+| 버튼 | 하는 일 |
+|---|---|
+| `<input type="submit">`, `<button type="submit">` | form 안의 값을 서버로 전송 |
+| `<input type="reset">`, `<button type="reset">` | form 안의 입력값 전부 지우기 |
+| `<input type="button">`, `<button type="button">` | 아무 동작 없음. JS로 기능을 붙인다 (중복체크) |
+
+`<button>`은 type을 안 적으면 submit이다.
+
+</details>
+
+<details>
+<summary>06. 회원가입 폼, jQuery 테이블 검색 (12.18)</summary>
+
+#### 회원가입 폼 (Bootstrap + table)
+
+```html
+<form>
+<table class="table">
+  <tr>
+    <th class="text-center">아이디</th>
+    <td>
+      <input type="text" name="id" size="20" class="input-sm">
+      <button type="button">중복체크</button>
+    </td>
+  </tr>
+  <tr>
+    <th class="text-center">성별</th>
+    <td>
+      <label><input type="radio" name="sex" checked> 남자</label>   <!-- label: 글자를 눌러도 선택된다 -->
+      <label><input type="radio" name="sex"> 여자</label>
+    </td>
+  </tr>
+  <tr>
+    <th class="text-center">우편번호</th>
+    <td>
+      <input type="text" name="post" size="10" readonly>        <!-- readonly: 직접 입력 못 함 → 주소검색으로만 채운다 -->
+      <button type="button">주소검색</button>
+    </td>
+  </tr>
+  ...
+  <tr>
+    <td colspan="2" class="text-center">
+      <button type="submit">회원가입</button>
+      <button type="reset">취소</button>
+    </td>
+  </tr>
+</table>
+</form>
+```
+
+- 입력창은 `<form>` 안에 있어야 submit 버튼으로 전송된다.
+- 서버(JSP)에서 `request.getParameter("id")`로 받으려면 입력창에 `name`이 있어야 한다. name이 없는 입력창은 값이 안 넘어간다.
+- `readonly`는 수정만 막고 값은 전송된다. `disabled`는 값도 전송되지 않는다.
+
+#### jQuery로 테이블 검색
+
+검색창에 글자를 칠 때마다 이름 칸에 그 글자가 있는 행만 보여준다. (서버 없이 브라우저에서 처리)
+
+```html
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script>
+$(function() {                                    // 페이지가 다 읽힌 뒤 실행
+    $('#keyword').keyup(function() {              // id="keyword" 입력창에서 키를 뗄 때마다
+        let k = $(this).val();                    // 입력한 글자
+        $('#user-table > tbody > tr').hide();     // 모든 행 숨기기
+        $('#user-table > tbody > tr > td:nth-child(2):contains("' + k + '")')   // 2번째 칸(이름)에 k가 들어간 칸
+            .parent().show();                     // 그 칸의 행(tr)만 다시 보이기
+    });
+});
+</script>
+
+<input type="text" id="keyword">
+<table id="user-table">
+  <thead> <tr><th>사번</th><th>이름</th><th>직위</th><th>입사일</th><th>급여</th></tr> </thead>
+  <tbody> <tr><td>1001</td><td>김민준</td>...</tr> ... </tbody>
+</table>
+```
+
+- `$('선택자')`: CSS 선택자로 태그를 찾는다. `#keyword` = id, `>` = 바로 아래 자식
+- 검색창을 비우면 `contains("")`가 모든 칸에 맞아서 전체가 다시 보인다.
+
+</details>
 </details>
