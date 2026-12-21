@@ -1,0 +1,305 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>회원가입</title>
+
+<link rel="stylesheet"
+ href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    background: linear-gradient(135deg, #eef3ff, #f5f7fb);
+    font-family: "Malgun Gothic", sans-serif;
+    color: #334155;
+}
+
+.container {
+    margin-top: 50px;
+    margin-bottom: 50px;
+}
+
+.row {
+    margin: 0 auto;
+    width: 850px;
+    max-width: 100%;
+}
+
+.signup-card {
+    background: #fff;
+    padding: 35px 45px;
+    border-radius: 18px;
+    box-shadow: 0 12px 40px rgba(30, 64, 175, 0.10);
+}
+
+h1 {
+    text-align: center;
+    font-size: 30px;
+    font-weight: bold;
+    color: #1e3a8a;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #94a3b8;
+    margin-bottom: 30px;
+}
+
+.table {
+    margin-bottom: 20px;
+}
+
+.table th {
+    width: 18%;
+    vertical-align: middle !important;
+    color: #334155;
+    font-size: 14px;
+    padding: 14px 10px !important;
+}
+
+.table td {
+    padding: 10px !important;
+}
+
+.table tr {
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.form-control,
+.input-sm,
+textarea {
+    border: 1px solid #dbe3ef;
+    border-radius: 7px;
+    padding: 9px 12px;
+    height: 38px;
+    box-shadow: none;
+    transition: 0.2s;
+}
+
+.form-control:focus,
+.input-sm:focus,
+textarea:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59,130,246,0.10);
+    outline: none;
+}
+
+textarea {
+    width: 100%;
+    height: 130px;
+    resize: vertical;
+}
+
+input[readonly] {
+    background: #f1f5f9;
+    cursor: not-allowed;
+}
+
+.btn-check {
+    background: #334155;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    padding: 9px 15px;
+    margin-left: 5px;
+}
+
+.btn-check:hover {
+    background: #1e293b;
+    color: white;
+}
+
+.btn-join {
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 38px;
+    font-size: 15px;
+    font-weight: bold;
+    margin: 10px 5px;
+}
+
+.btn-join:hover {
+    background: #1d4ed8;
+    color: white;
+}
+
+.btn-cancel {
+    background: #e2e8f0;
+    color: #475569;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 38px;
+    font-size: 15px;
+    margin: 10px 5px;
+}
+
+.btn-cancel:hover {
+    background: #cbd5e1;
+}
+
+.gender {
+    margin-right: 20px;
+}
+
+.gender input {
+    margin-right: 5px;
+}
+
+@media(max-width: 768px) {
+    .row {
+        width: 100%;
+    }
+
+    .signup-card {
+        padding: 25px 15px;
+    }
+
+    .table th {
+        width: 25%;
+    }
+
+    .table input[type="text"],
+    .table input[type="email"],
+    .table input[type="password"] {
+        max-width: 100%;
+    }
+
+    textarea {
+        width: 100%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<div class="row">
+
+<div class="signup-card">
+
+    <h1>회원가입</h1>
+    <p class="subtitle">새로운 시작을 위한 회원 정보를 입력해주세요.</p>
+
+    <form>
+    <table class="table">
+    <tbody>
+
+    <tr>
+        <th class="text-center">아이디</th>
+        <td>
+            <input type="text" size="20" class="input-sm"
+                   placeholder="아이디 입력">
+            <button type="button" class="btn-check">중복체크</button>
+        </td>
+    </tr>
+
+    <tr>
+        <th class="text-center">비밀번호</th>
+        <td>
+            <input type="password" size="20" class="input-sm"
+                   placeholder="비밀번호 입력">
+            <input type="password" size="20" class="input-sm"
+                   placeholder="비밀번호 재입력">
+        </td>
+    </tr>
+
+    <tr>
+        <th class="text-center">성별</th>
+        <td>
+            <label class="gender">
+                <input type="radio" name="sex" checked> 남자
+            </label>
+            <label class="gender">
+                <input type="radio" name="sex"> 여자
+            </label>
+        </td>
+    </tr>
+
+    <tr>
+        <th class="text-center">생년월일</th>
+        <td>
+            <input type="date" class="input-sm">
+        </td>
+    </tr>
+
+    <tr>
+        <th class="text-center">이메일</th>
+        <td>
+            <input type="email" size="50" class="input-sm"
+                   placeholder="example@email.com">
+        </td>
+    </tr>
+
+    <tr>
+        <th class="text-center">우편번호</th>
+        <td>
+            <input type="text" size="10" class="input-sm"
+                   placeholder="우편번호" readonly>
+            <button type="button" class="btn-check">주소검색</button>
+        </td>
+    </tr>
+
+    <tr>
+        <th class="text-center">주소</th>
+        <td>
+            <input type="text" size="50" class="input-sm"
+                   placeholder="기본 주소" readonly>
+        </td>
+    </tr>
+
+    <tr>
+        <th class="text-center">상세주소</th>
+        <td>
+            <input type="text" size="50" class="input-sm"
+                   placeholder="상세 주소 입력">
+        </td>
+    </tr>
+
+    <tr>
+        <th class="text-center">전화번호</th>
+        <td>
+            <select class="input-sm">
+                <option>010</option>
+                <option>011</option>
+                <option>016</option>
+                <option>017</option>
+                <option>019</option>
+            </select>
+            <input type="text" size="20" class="input-sm"
+                   placeholder="전화번호 입력">
+        </td>
+    </tr>
+
+    <tr>
+        <th class="text-center">자기소개</th>
+        <td>
+            <textarea placeholder="자신을 자유롭게 소개해주세요."></textarea>
+        </td>
+    </tr>
+
+    <tr>
+        <td colspan="2" class="text-center">
+            <button type="submit" class="btn-join">회원가입</button>
+            <button type="reset" class="btn-cancel">취소</button>
+        </td>
+    </tr>
+
+    </tbody>
+    </table>
+    </form>
+
+</div>
+</div>
+</div>
+
+</body>
+</html>

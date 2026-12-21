@@ -1,27 +1,40 @@
-
-<!--  
-img 소것ㅇ
-*모든 태그는 style id class 는 가지고 있다
-                 -------
-                 태그 구분자
-                id는 중복 불가
-                class는 중복이 가능하다
-                
-                <img id="a">  ====> #a
-                <img class="b"> ====> .b
-                
-src 경로 지정 - 원격 폴더
-alt 풍선 도움말
-width
-height
-title alt 대신 사용
-\
-2. figure / figcatuion => 이미지 + 설명
-
-h1 h3 br p pre hr sup b strong del
-
--->
-
+<!-- 
+     <img> , <figure> <figcaption> 
+     <fieldset> <legend>
+     *** 모든 태그는 style , id , class는 가지고 있다 
+                          -----------
+                           태그 구분자
+                           id는 중복이 없는 구분자 
+                           class는 중복이 가능하다 
+                           
+                           <img id="a">  ======> #a
+                           <img class="b"> ====> .b
+                           
+                           select("div.aaa")
+     1. img  이미지 출력 
+        = src : 경로 지정 => 원격 / 폴더 
+        = alt : 풍선 도움말
+        = width
+        = height
+        = title : alt대신 사용 
+     2. figure / figcation => 이미지 + 설명 그룹 
+     
+     
+     많이 사용되는 태그 
+     <h1> , <h3> , <br> , <p> , <pre> , <hr>
+     <sup> , <b> , <strong> , <del> 
+     
+     <a> , <img> , <iframe> 
+     
+     <ul> <dl> <table> 
+     
+     <figure> <figcation> 
+     
+     <input> <textarea> <select> <button> 
+     <div> <span> 
+     ---------------------- 변경 사항이 없다 
+     
+ -->
 <!DOCTYPE html>
 <html>
 <head>
@@ -29,15 +42,25 @@ h1 h3 br p pre hr sup b strong del
 <title>Insert title here</title>
 </head>
 <body>
-
-
-<figure>
-<img src="https://an2-img.amz.wtchn.net/image/v2/U29AdOka8IwQ30-dubcMXw.webp?jwt=ZXlKaGJHY2lPaUpJVXpJMU5pSjkuZXlKdmNIUnpJanBiSW1SZk5Ea3dlRGN3TUhFNE1DSmRMQ0p3SWpvaUwzWXhMMnB6YUc1aGJqWjNZM1p1ZG1JMGVtaHBhVFowSW4wLjBJVFBQd216SkJrTUdCQV9fYkZPWk1wNW1CWF81S0Zjb0lCbko2VGZGT2c="
-width 200>
-<figcaption>
-아아아아
-</figcaption>
-
-</figure>
+  <figure>
+    <img src="https://recipe1.ezmember.co.kr/cache/recipe/2026/10/05/4015960babc729d0dac59da2305d6f891_m.jpg"
+      alt="레시피"
+    >
+    <figcaption>
+     새우젓 하나만 넣었더니 이렇게 맛있다고 애호박 볶음 레시피
+    </figcaption>
+  </figure>
+  <h3>이미지가 두개인 경우</h3>
+  <figure> <!--  목록 : 상품 설명 -->
+    <img src="https://recipe1.ezmember.co.kr/cache/recipe/2026/10/05/4015960babc729d0dac59da2305d6f891_m.jpg"
+     width="200"
+    >
+    <img src="https://recipe1.ezmember.co.kr/cache/recipe/2026/10/05/4015960babc729d0dac59da2305d6f891_m.jpg"
+     width="200"
+    >
+    <figcaption>
+      새우젓 하나만 넣었더니 이렇게 맛있다고 애호박 볶음 레시피
+    </figcaption>
+  </figure>
 </body>
 </html>

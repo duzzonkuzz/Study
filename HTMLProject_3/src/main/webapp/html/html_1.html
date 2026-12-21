@@ -3,41 +3,33 @@
 <head>
 <meta charset="UTF-8">
 <title>Insert title here</title>
+<link rel="stylesheet" href="table.css">
 <style type="text/css">
 table {
   margin: 0px auto;
-}	
+}
 </style>
 <script type="text/javascript" src="http://code.jquery.com/jquery.js"></script>
 <script type="text/javascript">
 $(function(){
-	$('#keyword').keyup(function()
-	{
-	let k=$(this).val()
-	$('#user-table > tbody > tr').hide()
-	let temp=$('#user-table > tbody > tr > td:nth-child(5n+2):contains("'+k+'")')
+	$('#keyword').keyup(function(){
+		let k=$(this).val()
+		$('#user-table > tbody > tr').hide()
+		let temp=$('#user-table > tbody > tr > td:nth-child(5n+2):contains("'+k+'")')
 		$(temp).parent().show()
-		
-	}		
-	)
-	
-	
-}
-		
-		
-		)
-
+	})
+})
 </script>
 </head>
 <body>
-  <table>
+  <table class="table_content" width=500>
     <tr>
       <td>
        <input type=text size=15 id="keyword">
       </td>
     </tr>
   </table>
-  <table border=1 bordercolor=black width=500 id="user-table">
+  <table class="table_content" width=500 id="user-table">
     <thead>
 	    <tr>
 	      <th>사번</th>
@@ -48,7 +40,7 @@ $(function(){
 	    </tr>
     </thead>
     <tbody>
-    	<tr>
+		    <tr>
 		<td>1001</td>
 		<td>김민준</td>
 		<td>사원</td>
@@ -748,7 +740,7 @@ $(function(){
 		<td>2025-10-28</td>
 		<td>6600000</td>
 		</tr>
-		    
+    
 	</tbody>    
   </table>
 </body>
