@@ -6503,4 +6503,151 @@ $(function() {                                    // 페이지가 다 읽힌 뒤
 - 검색창을 비우면 `contains("")`가 모든 칸에 맞아서 전체가 다시 보인다.
 
 </details>
+<details>
+<summary>07. CSS 기초, 기본 선택자, 속성 선택자, 관계 선택자 (12.21)</summary>
+
+#### HTML 정리 보충
+
+| 속성 | 쓰는 곳 |
+|---|---|
+| `name` | 입력값을 자바(서버)로 보낼 때 이름 (`request.getParameter("name값")`) |
+| `id`, `class` | CSS, JavaScript에서 태그를 찾을 때 |
+| `value` | 입력창의 값 |
+| `disabled`, `autofocus` | 비활성화 / 페이지 열리면 바로 커서 |
+
+시맨틱 태그(레이아웃용): `<header>`, `<nav>`(메뉴), `<section>`, `<article>`, `<aside>`, `<footer>`. 모양은 div랑 같고 이름으로 역할을 알려준다.
+
+#### CSS 개념
+
+HTML = 화면 구조, CSS = 디자인(색, 글꼴, 여백, 테두리, 배치, 반응형), JavaScript = 동작(이벤트, 검색)
+
+| 적용 방법 | 쓰는 법 | 쓰임 |
+|---|---|---|
+| 외부 CSS | `<link rel="stylesheet" href="파일.css">` | 사이트 공통 디자인 |
+| 내부 CSS | `<head>` 안 `<style> ... </style>` | 그 페이지만 |
+| 인라인 CSS | `<태그 style="color:red">` | 그 태그 하나만 |
+
+```css
+선택자 {
+    속성: 값;          /* 여러 개 가능, 끝마다 ; */
+    속성: 값;
+}
+/* CSS 주석은 이것만 된다 */
+```
+
+#### 기본 선택자
+
+| 선택자 | 예 | 고르는 것 |
+|---|---|---|
+| `*` | `* { margin:0; padding:0; }` | 전체 (기본 여백 초기화에 쓴다) |
+| 태그명 | `h3 { }` | 모든 h3 |
+| `#id` | `#red { }` | id="red" 하나 (id는 페이지에서 중복 X) |
+| `.class` | `.red { }` | class="red" 전부 (여러 태그 가능) |
+| `A, B` | `h1, h2 { }` | 여러 선택자에 같은 스타일 |
+
+같은 태그에 여러 스타일이 겹치면 id > class > 태그명 순서로 이긴다.
+
+#### 속성 선택자
+
+| 선택자 | 뜻 | 자바로 치면 |
+|---|---|---|
+| `input[type="text"]` | 값이 같은 것 | equals |
+| `img[src*="logo"]` | 값에 포함 | contains |
+| `a[href^="https"]` | 값이 이걸로 시작 | startsWith |
+| `img[src$="jpg"]` | 값이 이걸로 끝남 | endsWith |
+| `input:not([type="text"])` | 아닌 것 | ! |
+
+id, class 없이도 태그를 고를 수 있어서 크롤링(Jsoup), jQuery에서도 같은 문법을 쓴다.
+
+#### 관계 선택자
+
+```
+div.box
+ ├ h1
+ ├ p         ← 자손 (바로 아래)
+ ├ p
+ └ section
+    └ p      ← 후손 (자손의 자손까지)
+```
+
+| 선택자 | 뜻 | 예 |
+|---|---|---|
+| `A B` (공백) | A 안의 모든 B (후손) | `.box p` → p 4개 전부 |
+| `A > B` | A 바로 아래 B만 (자손) | `.box > p` → section 안 p는 제외 |
+| `A + B` | A 바로 다음 B 하나 (인접 형제) | `h1 + p` → 첫 번째 p |
+| `A ~ B` | A 뒤에 오는 모든 B (일반 형제) | `h1 ~ p` → h1 뒤 p 전부 |
+
+HTML은 브라우저 안에서 이런 트리 구조(DOM)로 저장된다. CSS, JavaScript 모두 이 구조로 태그를 찾는다.
+
+</details>
+
+<details>
+<summary>08. CSS 선택자 - 반응, 상태, 구조, 링크 (12.21)</summary>
+
+#### 반응 선택자
+
+| 선택자 | 적용되는 때 | 쓰임 |
+|---|---|---|
+| `:hover` | 마우스를 올렸을 때 | 버튼, 메뉴, 이미지 카드 |
+| `:active` | 마우스를 누르고 있는 동안 | 버튼 눌리는 느낌 |
+| `:focus` | 입력창에 커서가 있을 때 | 입력창 테두리 강조 |
+
+```css
+img:hover { opacity: 0.3; border: 3px solid green; }   /* opacity: 0.0(투명) ~ 1.0 */
+
+nav a {
+    display: inline-block;
+    padding: 15px 20px;        /* 위아래 15, 좌우 20 (값 4개면 위 오른쪽 아래 왼쪽, 시계방향) */
+    color: #334155;            /* 색: 이름(red), rgb(255,255,255), 16진수(#334155) */
+    text-decoration: none;     /* 밑줄 제거 */
+}
+nav a:active { background: #dbeafe; }
+```
+
+#### 상태 선택자
+
+| 선택자 | 적용되는 때 |
+|---|---|
+| `:checked` | 체크박스, 라디오, `<option>`이 선택됐을 때 |
+| `:enabled` / `:disabled` | 사용 가능 / disabled 속성이 있을 때 |
+
+```css
+input[type="checkbox"]:checked + span { color: #2563eb; font-weight: bold; }   /* 체크하면 옆 글자 강조 */
+input[type="radio"]:checked { accent-color: #2563eb; }                          /* 체크 표시 색 */
+
+button:enabled { background: rgb(89, 69, 205); cursor: pointer; }   /* cursor: pointer → 손가락 모양 */
+button:disabled { background: #cbd5e1; }
+```
+
+쓰임: 약관 동의, 상품 옵션, 마이페이지/관리자 페이지 전체 선택
+
+#### 구조 선택자
+
+| 선택자 | 고르는 것 |
+|---|---|
+| `:first-child`, `:last-child` | 부모의 첫 번째 / 마지막 자식 |
+| `:nth-child(n)` | 부모의 n번째 자식 (1부터) |
+| `:nth-child(odd)`, `:nth-child(even)` | 홀수, 짝수 번째 → 게시판 줄마다 색 바꾸기 |
+| `:nth-child(3n)` | 3, 6, 9 ... |
+| `:nth-child(3n+1)` | 1, 4, 7 ... (n은 0부터 대입, 3 = 간격, 1 = 시작 위치) |
+| `:first-of-type`, `:last-of-type`, `:nth-of-type(n)` | 같은 태그끼리만 세서 고른다 |
+
+`p:first-child`는 "첫 번째 자식이 p일 때만" 고른다. `.box`처럼 첫 자식이 h1이면 아무것도 안 골라진다. 그럴 때는 `p:first-of-type`을 쓴다.
+
+#### 링크 선택자, 문자 선택자
+
+```css
+a:link    { color: blue; }      /* 방문 전 */
+a:visited { color: magenta; }   /* 방문한 링크 */
+a:hover   { color: white; background: orange; }
+a:active  { color: red; }       /* 순서를 link → visited → hover → active로 써야 다 적용된다 */
+```
+
+`::before`, `::after`(태그 앞뒤에 내용 추가), `::first-letter`, `::first-line`, `::selection`(드래그한 부분)
+
+#### 자주 쓰는 것
+
+기본(`*`, 태그, `#id`, `.class`), 속성(`[=]`, `[*=]`, `[^=]`, `[$=]`), 후손(공백), 자손(`>`), `:hover`, `:checked`, `:nth-child()`, `::before`, `::after`
+
+</details>
 </details>
