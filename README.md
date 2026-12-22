@@ -6650,4 +6650,176 @@ a:active  { color: red; }       /* 순서를 link → visited → hover → acti
 기본(`*`, 태그, `#id`, `.class`), 속성(`[=]`, `[*=]`, `[^=]`, `[$=]`), 후손(공백), 자손(`>`), `:hover`, `:checked`, `:nth-child()`, `::before`, `::after`
 
 </details>
+<details>
+<summary>09. CSS 박스 모델, 주요 속성 (12.22)</summary>
+
+#### 박스 모델
+
+```
+┌──────────── margin (바깥 여백: 태그와 태그 사이) ────────────┐
+│  ┌───────── border (테두리) ─────────────────────────┐      │
+│  │  ┌────── padding (안쪽 여백: 테두리와 내용 사이) ─┐ │      │
+│  │  │              내용 (width × height)            │ │      │
+│  │  └──────────────────────────────────────────────┘ │      │
+│  └───────────────────────────────────────────────────┘      │
+└─────────────────────────────────────────────────────────────┘
+```
+
+#### margin, padding 값 쓰는 법 (시계 방향: 위 → 오른쪽 → 아래 → 왼쪽)
+
+| 쓰는 법 | 위 | 오른쪽 | 아래 | 왼쪽 |
+|---|---|---|---|---|
+| `margin: 10px;` | 10 | 10 | 10 | 10 |
+| `margin: 10px 20px;` | 10 | 20 | 10 | 20 |
+| `margin: 10px 20px 30px;` | 10 | 20 | 30 | 20 |
+| `margin: 10px 20px 30px 40px;` | 10 | 20 | 30 | 40 |
+
+- 한 방향만: `margin-top`, `margin-right`, `margin-bottom`, `margin-left` (padding도 같다)
+- 가운데 정렬: `margin: 0 auto;` → 좌우 여백을 자동으로 똑같이 나눈다. width가 정해진 block 태그에서만 된다.
+
+```css
+* { margin: 0; padding: 0; box-sizing: border-box; }   /* 브라우저 기본 여백 없애기 */
+
+div {
+    width: 200px;
+    height: 100px;
+    padding: 20px;
+}
+/* box-sizing 없음(content-box): 실제 크기 = 200 + 20 + 20 = 240px */
+/* box-sizing: border-box: padding, border까지 포함해서 200px 그대로 */
+```
+
+#### border
+
+```css
+border: 2px solid green;              /* 두께, 모양, 색 (순서 상관없음) */
+border-bottom: 2px solid #dbeafe;     /* 한 변만 */
+border-radius: 10px;                  /* 모서리 둥글게, 50%면 원 */
+```
+
+| border-style | 모양 |
+|---|---|
+| `solid` | 실선 |
+| `dotted` | 점선 |
+| `dashed` | 짧은 선 |
+| `double` | 두 줄 |
+| `groove`, `inset`, `outset` | 입체 |
+
+`border-radius: 50px 40px 20px 10px;`는 모서리 순서다. 왼쪽 위 → 오른쪽 위 → 오른쪽 아래 → 왼쪽 아래
+
+#### 주요 속성 (다음에 자세히)
+
+| 분류 | 속성 |
+|---|---|
+| 표시 | `display: none / block / inline / inline-block / flex` |
+| 배경 | `background`, `background-color`, `background-image`, `background-size` |
+| 글자 | `font-size`, `font-family`, `font-weight: bold` |
+| 문단 | `text-align`(가로 정렬), `vertical-align`(세로 정렬), `text-decoration`(밑줄), `line-height`(줄 간격), `letter-spacing`(자간), `white-space`(공백, 줄바꿈 처리) |
+| 위치 | `position: static(기본) / relative(원래 자리 기준) / absolute(부모 기준) / fixed(화면에 고정, 상단 메뉴)` |
+| 배치 | `float: left / right` + `clear`, `z-index`(겹칠 때 위아래 순서) |
+| 그림자 | `box-shadow: 0 4px 15px rgba(0,0,0,0.05);` |
+| 반응형 | `@media(max-width: 600px) { ... }` → 화면이 600px 이하일 때만 적용 |
+
+- 색: 이름(`red`), 16진수(`#f4f6fa`), `rgb(255,255,255)`, `rgba(0,0,0,0.5)`(마지막 값이 투명도 0.0~1.0)
+- 글자 크기 단위: `px`(고정), `em`(부모 글자 크기의 배수. 브라우저 기본은 16px → `2em` = 32px)
+- 같은 우선순위면 나중에 쓴 CSS가 적용된다. CSS 라이브러리: Bootstrap, Tailwind
+
+</details>
+
+<details>
+<summary>10. JSP 게시판 - 글쓰기, 목록 페이징 (12.22)</summary>
+
+```
+insert.jsp (입력 폼) → 등록 버튼 → insert_ok.jsp (DB에 INSERT) → list.jsp로 이동
+```
+
+#### 글쓰기 폼 (insert.jsp)
+
+```html
+<form action="insert_ok.jsp" method="post">      <!-- 어디로, 어떤 방식으로 보낼지 -->
+    <label>작성자</label>
+    <input type="text" name="name" required>      <!-- required: 비어 있으면 전송 안 됨 -->
+    <input type="password" name="pwd" required>
+    <input type="text" name="subject" required>
+    <textarea name="content" required></textarea>
+
+    <button type="submit">등록하기</button>
+    <button type="button" onclick="location.href='list.jsp'">취소</button>
+</form>
+```
+
+| method | 보내는 방식 | 쓰임 |
+|---|---|---|
+| GET | 주소 뒤에 붙인다 (`list.jsp?page=2`) | 목록, 검색, 상세보기 |
+| POST | 주소에 안 보이게 보낸다 | 글쓰기, 로그인, 회원가입 |
+
+- `name`이 서버에서 받을 이름이다. name이 없으면 값이 안 넘어간다.
+- `required`는 브라우저에서만 막는다. 서버에서도 확인하는 게 안전하다.
+
+#### 받아서 저장 (insert_ok.jsp)
+
+화면 없이 처리만 하고 다른 페이지로 넘긴다.
+
+```jsp
+<%
+    request.setCharacterEncoding("UTF-8");           // POST 한글 깨짐 방지 (getParameter보다 먼저)
+    String name = request.getParameter("name");      // input의 name="name" 값
+    String subject = request.getParameter("subject");
+    ...
+    BoardVO vo = new BoardVO();
+    vo.setName(name);
+    vo.setSubject(subject);
+    ...
+    new BoardDAO().boardInsert(vo);                  // 오라클에 INSERT (19번 DAO 그대로)
+    response.sendRedirect("list.jsp");               // 목록으로 이동
+%>
+```
+
+자바 Swing 게시판(19번)에서 화면 → VO → DAO로 넘기던 흐름이, 웹에서는 form → request → VO → DAO가 된다.
+
+#### 목록 페이징 (list.jsp)
+
+```jsp
+<%
+    String strPage = request.getParameter("page");
+    if (strPage == null) strPage = "1";
+    int curpage = Integer.parseInt(strPage);
+
+    BoardDAO dao = new BoardDAO();
+    List<BoardVO> list = dao.boardListData(curpage);
+    int count = dao.boardRowCount();                    // 전체 글 수
+    int totalpage = (int) Math.ceil(count / 10.0);      // 총 페이지
+    count = count - ((curpage - 1) * 10);               // 이 페이지 첫 번호 (최신 글이 큰 번호)
+%>
+<% for (BoardVO vo : list) { %>
+  <tr>
+    <td><%= count-- %></td>                            <!-- 출력하고 1씩 감소 → 번호가 빈칸 없이 이어진다 -->
+    <td><a href="detail.jsp?no=<%= vo.getNo() %>"><%= vo.getSubject() %></a></td>
+    ...
+  </tr>
+<% } %>
+```
+
+- 글을 지워도 번호가 1, 2, 3 ... 끊기지 않게 하려고 DB의 no 대신 count로 번호를 계산한다.
+
+**블록 페이징: [1][2][3][4][5] 다음 [6]...[10]**
+
+```jsp
+<%
+    final int BLOCK = 5;
+    int startPage = ((curpage - 1) / BLOCK * BLOCK) + 1;    // 1~5페이지 → 1, 6~10페이지 → 6
+    int endPage   = ((curpage - 1) / BLOCK * BLOCK) + BLOCK; // 1~5페이지 → 5, 6~10페이지 → 10
+    if (endPage > totalpage) endPage = totalpage;
+%>
+<% if (startPage > 1) { %> <a href="list.jsp?page=<%= startPage - 1 %>">«</a> <% } %>
+<% for (int i = startPage; i <= endPage; i++) { %>
+    <a href="list.jsp?page=<%= i %>" class="<%= i == curpage ? "active" : "" %>"><%= i %></a>
+<% } %>
+<% if (endPage < totalpage) { %> <a href="list.jsp?page=<%= endPage + 1 %>">»</a> <% } %>
+```
+
+- `(curpage - 1) / BLOCK`은 정수 나눗셈이라 소수점이 버려진다. 7페이지면 (6 / 5) × 5 + 1 = 6
+- JSP 주석은 `<%-- --%>`. HTML 주석(`<!-- -->`)과 달리 브라우저 소스 보기에도 안 나온다.
+
+</details>
 </details>
