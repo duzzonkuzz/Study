@@ -6822,4 +6822,153 @@ insert.jsp (입력 폼) → 등록 버튼 → insert_ok.jsp (DB에 INSERT) → l
 - JSP 주석은 `<%-- --%>`. HTML 주석(`<!-- -->`)과 달리 브라우저 소스 보기에도 안 나온다.
 
 </details>
+<details>
+<summary>11. CSS 가시 속성, display, 레이아웃 태그 (12.23)</summary>
+
+#### 숨기는 방법 3가지
+
+| 속성 | 화면 | 자리(공간) |
+|---|---|---|
+| `display: none` | 안 보임 | 없어진다 (뒤 요소가 당겨 올라옴) |
+| `visibility: hidden` | 안 보임 | 그대로 남는다 |
+| `opacity: 0` | 투명해서 안 보임 (0.0~1.0) | 그대로 남고, 클릭도 된다 |
+
+쓰임: 로그인한 본인 글에만 수정, 삭제 버튼 보이기 / 메뉴 열기, 닫기
+
+#### display
+
+| 값 | 배치 | width, height |
+|---|---|---|
+| `block` | 한 줄 전체 차지, 다음 요소는 아래로 (println) | 지정 가능 |
+| `inline` | 내용만큼만 차지, 옆으로 (print) | 적용 안 됨 |
+| `inline-block` | 옆으로 + 크기 지정 | 지정 가능 |
+| `none` | 화면에서 제거 | |
+
+- 기본이 block: `div`, `h1~h6`, `p`, `hr`, `ul`, `ol`, `dl`, `table`, `form`
+- 기본이 inline: `span`, `a`, `b`, `strong`, `sup`, `del`, `label`
+- `img`, `input`, `select`, `textarea`, `iframe`은 inline처럼 옆으로 놓이지만 width, height가 적용된다.
+- 메뉴 버튼(`a`)을 가로로 놓고 크기도 주고 싶을 때 → `display: inline-block`
+
+```css
+.box {
+    display: inline-block;
+    width: 200px;
+    height: 50px;
+    text-align: center;     /* 가로 가운데 */
+    line-height: 50px;      /* 높이와 같게 주면 한 줄 글자가 세로 가운데 */
+}
+```
+
+#### JavaScript로 보이기, 숨기기
+
+```html
+<button onclick="showMenu()">메뉴 열기</button>
+<button onclick="hideMenu()">메뉴 닫기</button>
+<div id="menu" class="menu">...</div>      <!-- CSS에서 처음엔 display: none -->
+
+<script>
+function showMenu() { document.getElementById("menu").style.display = 'block'; }
+function hideMenu() { document.getElementById("menu").style.display = 'none'; }
+</script>
+```
+
+`document.getElementById("id")`: id로 태그를 찾는다. `.style.속성`으로 CSS를 바꾼다.
+
+#### 시맨틱 태그로 레이아웃 나누기
+
+```
+┌──────────── header (로고, 검색창) ────────────┐
+├──────────── nav (메뉴) ───────────────────────┤
+│  section (본문)                 │ aside       │
+│                                │ (로그인,    │
+│                                │  공지, 인기) │
+├──────────── footer (개인정보 방침, 회사 정보) ──┤
+```
+
+모양은 div랑 같고, 이름으로 어느 부분인지 알려준다. (검색엔진, 화면 낭독기가 구조를 이해한다)
+
+</details>
+
+<details>
+<summary>12. CSS 배경 속성, 글자 속성 (12.23)</summary>
+
+#### 배경 속성
+
+| 속성 | 값 | 뜻 |
+|---|---|---|
+| `background-color` | `skyblue`, `#ffcc99`, `rgb(255,0,0)` | 배경색 |
+| `background-image` | `url("이미지 주소")` | 배경 이미지 (위에 글자를 올릴 수 있다) |
+| `background-repeat` | `repeat`(기본), `repeat-x`, `repeat-y`, `no-repeat` | 반복 |
+| `background-size` | `auto`(원본), `cover`, `contain`, `100% 100%` | 크기 |
+| `background-position` | `center`, `left top` ... | 위치 |
+| `background-attachment` | `scroll`(기본), `fixed` | 스크롤해도 배경 고정 |
+| `background-origin` | `padding-box`(기본), `border-box`, `content-box` | 이미지가 시작하는 기준 |
+| `background-clip` | `border-box`(기본), `padding-box`, `content-box`, `text` | 배경이 칠해지는 범위 |
+| `background` | 위 속성을 한 줄로 | 통합 |
+
+| background-size | 결과 |
+|---|---|
+| `cover` | 영역을 꽉 채운다. 비율 유지, 넘치는 부분은 잘린다 → 배너 |
+| `contain` | 이미지 전체가 보이게 맞춘다. 비율 유지, 빈 공간이 생길 수 있다 |
+| `100% 100%` | 영역 크기에 맞게 늘린다. 비율이 깨질 수 있다 |
+
+```css
+.banner {
+    width: 300px;
+    height: 150px;
+    background-image: url("https://...jpg");
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center;
+}
+```
+
+#### 글자 속성
+
+| 속성 | 예 | 뜻 |
+|---|---|---|
+| `font-family` | `"Noto Sans KR", sans-serif` | 글꼴 (앞 글꼴이 없으면 다음 것) |
+| `font-size` | `16px`, `2em`, `2rem` | 크기 |
+| `font-weight` | `normal`, `bold`, `100~900` | 굵기 |
+| `font-style` | `normal`, `italic` | 기울임 |
+| `color` | `red`, `#333`, `rgb()` | 글자색 |
+| `text-align` | `left`, `center`, `right`, `justify` | 가로 정렬 |
+| `vertical-align` | `top`, `middle`, `bottom` | 세로 정렬 (td, th, inline 요소) |
+| `text-decoration` | `none`, `underline`, `overline` | 밑줄, 윗줄 |
+| `text-indent` | `20px` | 첫 줄 들여쓰기 |
+| `letter-spacing` / `word-spacing` | `2px` | 글자 간격(자간) / 단어 간격 |
+| `line-height` | `1.6`, `80px` | 줄 간격(행간) |
+
+**px, em, rem**
+
+| 단위 | 기준 | 예 |
+|---|---|---|
+| `px` | 고정 크기. 부모 영향 없음 | |
+| `em` | 부모 글자 크기 × 배수 | 부모 20px → 자식 2em = 40px → 손자 2em = 80px (중첩되면 계속 커진다) |
+| `rem` | html(root) 글자 크기 × 배수 | html 16px → 2rem = 32px (어디서 써도 같다) |
+
+브라우저 기본 글자 크기는 16px이다.
+
+**구글 폰트:** fonts.google.com에서 고른 뒤 `<link>`를 `<head>`에 붙이고 `font-family: "Noto Sans KR", sans-serif;`로 쓴다.
+
+#### 글자가 넘칠 때
+
+```css
+.title {
+    width: 180px;
+    white-space: nowrap;        /* 줄바꿈 안 함 */
+    overflow: hidden;           /* 넘친 부분 숨김 */
+    text-overflow: ellipsis;    /* 끝을 ...으로 (clip이면 그냥 자름) */
+}
+```
+
+| white-space | 공백, 줄바꿈 |
+|---|---|
+| `normal` | 연속 공백을 하나로 합치고, 칸이 차면 자동 줄바꿈 (기본) |
+| `nowrap` | 자동 줄바꿈 안 함 |
+| `pre-wrap` | 쓴 그대로 공백, 줄바꿈 유지 + 칸이 차면 자동 줄바꿈 → 게시글 내용 |
+
+`<pre>`는 쓴 그대로 나오지만 긴 줄이 안 꺾여서 표 밖으로 삐져나간다. `white-space: pre-wrap`을 주면 칸 안에서 줄바꿈된다.
+
+</details>
 </details>
