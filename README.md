@@ -6971,4 +6971,112 @@ function hideMenu() { document.getElementById("menu").style.display = 'none'; }
 `<pre>`는 쓴 그대로 나오지만 긴 줄이 안 꺾여서 표 밖으로 삐져나간다. `white-space: pre-wrap`을 주면 칸 안에서 줄바꿈된다.
 
 </details>
+<details>
+<summary>13. CSS 위치 속성 position (12.24)</summary>
+
+태그를 원하는 위치에 놓거나, 겹치거나, 화면에 고정할 때 쓴다. `position`으로 기준을 정하고 `top`, `bottom`, `left`, `right`로 거리를 준다.
+
+| 값 | 기준 | 원래 자리 | 쓰임 |
+|---|---|---|---|
+| `static` | HTML 작성 순서 (기본값) | - | 일반 문서. top, left가 안 먹는다 (margin으로 이동) |
+| `relative` | 원래 자기 위치 | 남아 있다 | absolute의 기준이 되는 부모 |
+| `absolute` | position이 있는 가장 가까운 부모 | 없어진다 | 이미지 위에 글자, 배지 |
+| `fixed` | 브라우저 화면 | 없어진다 | 상담 버튼, 퀵메뉴, TOP 버튼 |
+| `sticky` | 스크롤하다 지정한 위치에 닿으면 고정 | 남아 있다 | 상단 메뉴 |
+
+#### relative + absolute: 이미지 위에 NEW 표시
+
+```html
+<style>
+.back { position: relative; width: 300px; }      /* 부모: 기준점 */
+.back img { width: 100%; }
+.new {
+    position: absolute;                          /* 부모의 오른쪽 위에서 10px */
+    top: 10px;
+    right: 10px;
+    background: red;
+    color: white;
+    padding: 5px 10px;
+}
+</style>
+
+<div class="back">
+  <img src="back.jpg">
+  <span class="new">NEW</span>
+</div>
+```
+
+부모에 position이 없으면(static) 더 위의 부모를 찾아 올라가고, 끝까지 없으면 페이지 전체가 기준이 된다. 그래서 부모에 `position: relative`를 꼭 준다.
+
+#### fixed, sticky
+
+```css
+.chat { position: fixed; right: 20px; bottom: 20px; }   /* 스크롤해도 화면 오른쪽 아래 고정 */
+.menu { position: sticky; top: 0; }                     /* 스크롤하면 맨 위에 붙는다 */
+```
+
+- sticky는 `top` 같은 위치 값이 있어야 동작하고, 부모 영역 안에서만 붙어 있는다.
+
+#### z-index: 겹칠 때 순서
+
+- 숫자가 클수록 위에 보인다. (팝업, 상담창)
+- 지정하지 않으면 HTML에서 나중에 쓴 태그가 위로 온다.
+- position이 static이면 적용되지 않는다. (flex, grid 안의 요소는 예외)
+
+</details>
+
+<details>
+<summary>14. CSS 유동 속성 float, overflow, 화면 분할 (12.24)</summary>
+
+#### float: 왼쪽, 오른쪽으로 붙이기
+
+```css
+img { float: left; margin-right: 20px; }   /* 이미지는 왼쪽, 글자가 옆을 채운다 */
+li  { float: left; width: 120px; }         /* 세로 메뉴를 가로로 */
+.footer { clear: both; }                   /* float 옆에 붙지 않고 아래 줄에서 시작 */
+```
+
+쓰임: 뉴스, 블로그(이미지 + 글), 가로 메뉴, 상품 카드, 화면 분할
+
+**float한 자식만 있으면 부모 높이가 0이 된다.** 부모의 테두리, 배경이 자식을 감싸지 못하고 다음 내용이 옆으로 올라온다. 부모에 `overflow: hidden;`을 주면 자식 높이만큼 감싼다.
+
+#### overflow: 내용이 영역을 넘칠 때
+
+| 값 | 결과 |
+|---|---|
+| `visible` | 밖으로 삐져나온다 (기본값) |
+| `hidden` | 넘친 부분을 자른다 → 이미지 영역 |
+| `scroll` | 스크롤바가 항상 있다 |
+| `auto` | 넘칠 때만 스크롤바가 생긴다 |
+
+- `overflow-y: auto`: 세로만 → 목록, 팝업, 채팅창
+- `overflow-x: auto`: 가로만 → 가로로 긴 표
+
+#### 화면 분할: 맛집 예약 페이지
+
+```
+┌─────────────── container (1200px) ───────────────┐
+│ .top     맛집 32%  │  예약일 36%  │  예약 정보 28% │
+│ .bottom  시간 65%             │  인원 33%         │
+└──────────────────────────────────────────────────┘
+```
+
+```css
+* { box-sizing: border-box; }                  /* padding, border를 포함해서 너비 계산 */
+.container { width: 1200px; margin: 20px auto; }
+
+.top    { overflow: hidden; margin-bottom: 20px; }   /* float한 카드 3개를 감싼다 */
+.food   { width: 32%; margin-right: 2%; float: left; }
+.days   { width: 36%; margin-right: 2%; float: left; }
+.info   { width: 28%; float: left; }
+
+.bottom { clear: both; }
+.times  { width: 65%; margin-right: 2%; float: left; }
+.inwons { width: 33%; float: left; }
+```
+
+- 한 줄의 너비와 margin 합이 100%를 넘으면 마지막 칸이 아래로 떨어진다. (32 + 2 + 36 + 2 + 28 = 100)
+- 요즘 레이아웃은 float보다 FLEX, GRID를 많이 쓴다.
+
+</details>
 </details>
