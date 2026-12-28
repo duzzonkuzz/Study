@@ -7079,4 +7079,146 @@ li  { float: left; width: 120px; }         /* 세로 메뉴를 가로로 */
 - 요즘 레이아웃은 float보다 FLEX, GRID를 많이 쓴다.
 
 </details>
+<details>
+<summary>15. CSS 레이아웃 - FLOAT, FLEX, GRID (12.28)</summary>
+
+#### 비교
+
+| | float | flex | grid |
+|---|---|---|---|
+| 가로 배치 | 가능 | 가능 | 가능 |
+| 세로 배치 | 제한적 | 가능 | 가능 |
+| 행과 열 동시에 | 어렵다 | 1차원 (한 방향) | 2차원 (행 + 열) |
+| 정렬 | 제한적 | 편리 | 편리 |
+| 쓰임 | 이미지 + 글 | 메뉴, 좌우 분할 | 카드 목록, 전체 화면 |
+
+flex, grid는 **부모**에 적용하면 자식들이 배치된다. float, clear가 필요 없다.
+
+#### FLEX
+
+| 속성 | 쓰는 곳 | 뜻 |
+|---|---|---|
+| `display: flex` | 부모 | 자식을 가로로 배치 |
+| `flex-direction: row / column` | 부모 | 가로(기본) / 세로 |
+| `gap: 10px` | 부모 | 자식 사이 간격 |
+| `flex: 1` | 자식 | 남은 공간을 전부 차지 |
+
+```html
+<style>
+.container { display: flex; flex-direction: column; width: 800px; height: 640px; }  /* 전체는 세로 */
+header, footer { height: 100px; }
+.content { display: flex; flex: 1; }     /* 가운데는 가로. 높이는 남은 440px */
+aside    { width: 200px; }
+section  { flex: 1; }                    /* 너비는 남은 600px */
+</style>
+
+<div class="container">
+  <header></header>
+  <div class="content">
+    <aside></aside>
+    <section></section>
+  </div>
+  <footer></footer>
+</div>
+```
+
+방향이 바뀌는 곳마다 div로 한 번 더 묶고 `display: flex`를 준다.
+
+#### GRID
+
+| 속성 | 뜻 |
+|---|---|
+| `grid-template-columns: 200px 600px` | 열 너비 (2칸) |
+| `grid-template-rows: 100px 440px 100px` | 행 높이 (3줄) |
+| `grid-template-columns: repeat(3, 1fr)` | 같은 크기로 3칸 |
+| `grid-template-areas` | 칸에 이름을 붙여서 그림처럼 배치 |
+
+`fr`: 남은 공간을 나누는 비율. `1fr 1fr` = 1/2씩, `1fr 2fr` = 1/3 + 2/3, `1fr 3fr` = 1/4 + 3/4
+
+```css
+/*  a a
+    b c
+    b d
+    e e  */
+.container {
+    display: grid;
+    width: 800px;
+    height: 640px;
+    grid-template-columns: 200px 600px;
+    grid-template-rows: 100px 220px 220px 100px;
+    grid-template-areas:
+        "a a"
+        "b c"
+        "b d"
+        "e e";              /* 같은 이름이 이어지면 칸이 합쳐진다 */
+}
+.a { grid-area: a; }        /* 자식마다 들어갈 칸 이름 지정 */
+.b { grid-area: b; }
+.c { grid-area: c; }
+.d { grid-area: d; }
+.e { grid-area: e; }
+```
+
+같은 화면을 flex로 만들면 div를 두 번 더 묶어야 하는데, grid는 묶지 않아도 된다.
+
+</details>
+
+<details>
+<summary>16. 반응형 웹 @media (12.28)</summary>
+
+화면 크기에 맞게 배치와 크기를 바꾸는 기술. PC, 태블릿, 모바일을 HTML 하나로 처리한다.
+
+```html
+<meta name="viewport" content="width=device-width, initial-scale=1.0">   <!-- head에 꼭 넣는다 -->
+```
+
+이 태그가 없으면 휴대폰이 화면 너비를 980px 정도로 계산해서 `max-width: 600px` 조건이 적용되지 않는다.
+
+```css
+@media screen and (max-width: 600px) {
+    /* 화면 너비가 600px 이하일 때만 적용. 바꿀 속성만 적는다 */
+}
+```
+
+- 자주 쓰는 기준: 960px, 768px(태블릿), 480px(모바일)
+- 기본 CSS보다 **아래에** 쓴다. 여러 개면 큰 화면 → 작은 화면 순서 (나중에 쓴 CSS가 적용되기 때문)
+
+#### FLEX: 가로 → 세로
+
+```css
+.container { display: flex; gap: 10px; }
+aside   { width: 200px; height: 400px; }
+section { flex: 1; height: 400px; }
+
+@media screen and (max-width: 600px) {
+    .container { flex-direction: column; }
+    aside   { width: 100%; height: 100px; }
+    section { flex: none; height: 300px; }     /* flex: 1을 풀어야 height가 적용된다 */
+}
+```
+
+#### GRID: 3칸 → 1칸
+
+```css
+.container { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+
+@media screen and (max-width: 600px) {
+    .container { grid-template-columns: 1fr; }   /* 한 줄에 하나 */
+}
+```
+
+#### FLOAT: float 풀기
+
+```css
+#nav     { width: 300px; float: left; }
+#section { width: 660px; float: right; }
+
+@media screen and (max-width: 768px) {
+    #nav, #section { width: auto; float: none; }
+}
+```
+
+직접 만들지 않고 Bootstrap 같은 CSS 라이브러리를 쓰면 `col-md-3` 같은 class로 처리된다. (04번)
+
+</details>
 </details>
