@@ -273,5 +273,7 @@ public class FoodDAO {
 	  }
 	  return total;
   }
+  
+  
   // 4. 예약 ==> DML 사용 여부 => 회원가입 / 로그인 
 }

@@ -1,0 +1,40 @@
+<!--
+   top  위쪽에서 아래로 
+   bottom 아래에서 위로 
+   left 왼쪽에서 오른쪽 
+   right  오른쪽 왼쪽으로 
+   
+   static : 원래 자리 (HTML 소스 순서로 배치)
+            => top,bottom,left,right는 사용이 안된다
+   relative : 원래위치에 이동 
+   absoulte : 부모 기준으로 배치 
+   fixed : 화면에 붙이기(고정)
+   sticky : 스크롤시 고정 
+   ----------------------------------------------
+   이미지 => 위쪽에 배치 => relative+absolute
+   상담창 / 퀵메뉴 => fixed 
+   매뉴 : sticky
+ -->
+ <!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Insert title here</title>
+<style type="text/css">
+body {
+  height: 2000px;
+}
+.chat {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  background: blue;
+  color: white;
+  padding: 15px 25px;
+}
+</style>
+</head>
+<body>
+  <button class="chat">상담하기</button>
+</body>
+</html>

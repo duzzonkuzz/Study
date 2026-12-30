@@ -1,0 +1,45 @@
+<!--  Flex를 이용한 가로 3단 분할 -->
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Insert title here</title>
+<style type="text/css">
+.container {
+  width: 900px;
+  height: 600px;
+  border:1px solid red;
+  
+  display: flex;
+  flex-direction: row; /* 가로방향 배치*/
+}
+.left {
+  width: 100px;
+  height: 600px;
+  background: yellow;
+}
+.center {
+  flex: 1;
+  height: 600px;
+  background: cyan;
+}
+.right {
+  width: 300px;
+  height: 600px;
+  background: green;
+}
+@media screen and (max-width:600px) {
+  .left {
+    background: red;
+  }
+}
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="left">안녕</div>
+    <div class="center"></div>
+    <div class="right"></div>
+  </div>
+</body>
+</html>
