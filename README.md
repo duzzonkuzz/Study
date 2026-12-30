@@ -7221,4 +7221,166 @@ section { flex: 1; height: 400px; }
 직접 만들지 않고 Bootstrap 같은 CSS 라이브러리를 쓰면 `col-md-3` 같은 class로 처리된다. (04번)
 
 </details>
+<details>
+<summary>17. JSP 기본 문법 - 지시자, 에러 페이지, 스크립트 (12.29)</summary>
+
+#### page 지시자: JSP 파일의 기본 정보
+
+```jsp
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"
+    import="java.util.*,java.text.*"
+    buffer="16kb" errorPage="error.jsp" %>
+```
+
+| 속성 | 뜻 |
+|---|---|
+| `contentType` | 브라우저에 보내는 문서 형식과 인코딩 |
+| `pageEncoding` | JSP 파일 자체의 인코딩 |
+| `import` | 자바 클래스 가져오기. 이 속성만 여러 번 쓸 수 있다 |
+| `buffer` | 만든 HTML을 모아두는 공간 (기본 8kb) |
+| `autoFlush` | 버퍼가 차면 자동으로 브라우저에 보내고 비운다 (기본 true) |
+| `errorPage` | 에러가 나면 대신 보여줄 페이지 |
+| `isErrorPage` | 이 파일이 에러 페이지인지 (기본 false). true면 `exception` 객체를 쓸 수 있다 |
+| `info`, `session` | 파일 설명 / 세션 사용 여부 |
+
+#### 에러 페이지
+
+```jsp
+<%-- basic_1.jsp --%>
+<%@ page errorPage="error.jsp" %>
+<% int a = 10 / 0; %>                       <%-- 에러 발생 → error.jsp 화면이 나온다 --%>
+
+<%-- error.jsp --%>
+<%@ page isErrorPage="true" %>
+<h1>시스템에 문제가 발생하였습니다</h1>
+<h2><%= exception.getMessage() %></h2>       <%-- / by zero --%>
+```
+
+에러가 나면 버퍼에 모아둔 HTML을 버리고 에러 페이지로 바꾼다. 그래서 에러 위쪽에서 출력한 내용도 안 보인다.
+
+#### 스크립트릿 안의 변수
+
+`<% %>` 안에서 선언한 변수는 지역변수라 자동 초기화가 안 된다. (`int sum = 0;`처럼 직접 초기화)
+
+```jsp
+<%
+    int sum = 0, odd = 0, even = 0;
+    for (int i = 1; i <= 100; i++) {
+        sum += i;
+        if (i % 2 == 0) even += i;
+        else odd += i;
+    }
+%>
+총합: <%= sum %><br>          <%-- 5050 --%>
+짝수합: <%= even %><br>        <%-- 2550 --%>
+홀수합: <%= odd %>             <%-- 2500 --%>
+```
+
+#### 구구단: for문 + 테이블
+
+```jsp
+<% for (int i = 1; i <= 9; i++) { %>          <%-- 줄: 곱하는 수 --%>
+  <tr>
+  <% for (int j = 2; j <= 9; j++) { %>        <%-- 칸: 단 --%>
+    <td><%= j + "*" + i + "=" + (j * i) %></td>
+  <% } %>
+  </tr>
+<% } %>
+```
+
+#### JSTL: 자바 코드 대신 태그로 반복
+
+```jsp
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+
+<c:forEach var="i" begin="2" end="9" step="1">     <%-- for (int i = 2; i <= 9; i++) --%>
+  <th>${i}단</th>                                  <%-- ${ }: 값 출력 (EL) --%>
+</c:forEach>
+```
+
+- `<% %>`를 여닫지 않아서 HTML이 읽기 쉽다. JSTL 라이브러리(jar)를 `WEB-INF/lib`에 넣어야 쓸 수 있다.
+- `${i}`는 `<% int i %>`로 만든 지역변수를 읽지 못한다. JSTL의 `var`나 request에 담은 값을 읽는다.
+
+#### form 값을 자기 자신에게 보내기
+
+```jsp
+<%
+    String sel = request.getParameter("color");   // 처음 열면 null
+    if (sel == null) sel = "흰색";
+    String color = "white";
+    if (sel.equals("파란색")) color = "blue";
+    else if (sel.equals("빨강색")) color = "red";
+%>
+<body style="background: <%= color %>">
+  <form method="post" action="basic_4.jsp">       <%-- 자기 자신 --%>
+    <select name="color">
+      <option>파란색</option>
+      <option>빨강색</option>
+    </select>
+    <button>전송</button>
+  </form>
+</body>
+```
+
+처음 열 때는 값이 없어서 null 처리가 꼭 필요하다. 안 하면 `sel.equals()`에서 NullPointerException
+
+</details>
+
+<details>
+<summary>18. JSP 카드 목록 - 맛집, 레시피 (12.29)</summary>
+
+CSS를 `card.css` 파일로 빼서 맛집, 레시피 목록이 같은 디자인을 쓴다. (`<link rel="stylesheet" href="../css/card.css">`)
+
+```jsp
+<div class="container">
+<% for (RecipeBean vo : list) { %>
+  <div class="card">
+    <img src="<%= vo.getPoster() %>">
+    <div class="content">
+      <h3><%= vo.getTitle() %></h3>
+      <p><%= vo.getChef() %></p>
+      <a href="#" class="btn">상세보기</a>
+    </div>
+  </div>
+<% } %>
+</div>
+
+<a href="recipe_list.jsp?page=<%= curpage > 1 ? curpage - 1 : curpage %>" class="btn">이전</a>
+<%= curpage %> page / <%= totalpage %> pages
+<a href="recipe_list.jsp?page=<%= curpage < totalpage ? curpage + 1 : curpage %>" class="btn">다음</a>
+```
+
+```css
+.container {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);      /* 한 줄에 4개 */
+    gap: 20px;
+}
+.card {
+    border-radius: 12px;
+    overflow: hidden;                           /* 이미지도 둥근 모서리에 맞춰 잘린다 */
+    transition: 0.3s;                           /* 변화를 0.3초 동안 부드럽게 */
+}
+.card img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;                          /* 비율을 지키면서 칸을 채운다 */
+}
+.card:hover { transform: translateY(-5px); }    /* 마우스를 올리면 위로 5px */
+
+@media (max-width: 768px) {
+    .container { grid-template-columns: repeat(2, 1fr); }   /* 화면이 작으면 2개 */
+}
+```
+
+#### 테이블 CSS
+
+```css
+.table { border-collapse: collapse; }                      /* 칸 사이 틈 없애기 */
+.table tbody tr:nth-child(even) { background: #f3faff; }   /* 짝수 줄 색 */
+.table tbody tr:hover { background: #e0f7ff; }             /* 마우스 올린 줄 */
+```
+
+</details>
 </details>
