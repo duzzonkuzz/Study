@@ -54,7 +54,7 @@
         </tr>
         <tr>
           <th width=10% class="text-center">가격대</th>
-          <td width=60%><%=vo.getPirce() %></td>
+          <td width=60%><%=vo.getPrice() %></td>
         </tr>
         <tr>
           <th width=10% class="text-center">주차</th>
