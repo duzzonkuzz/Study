@@ -7383,4 +7383,163 @@ CSS를 `card.css` 파일로 빼서 맛집, 레시피 목록이 같은 디자인�
 ```
 
 </details>
+<details>
+<summary>19. JSP request, response - 값 받기, 화면 이동 (12.30)</summary>
+
+#### form 값 보내기
+
+```html
+<form action="output.jsp" method="get">
+  <input type="text" name="name">
+  <input type="radio" name="sex" value="남자" checked>남자
+  <input type="radio" name="sex" value="여자">여자
+  <input type="checkbox" name="hobby" value="낚시">낚시      <!-- 여러 개 선택: name을 같게 -->
+  <input type="checkbox" name="hobby" value="운동">운동
+  <button type="submit">전송</button>
+</form>
+```
+
+- `action`: 값을 받을 JSP / `method`: 보내는 방식 (안 쓰면 GET)
+- `name`이 있는 input, select, textarea의 값만 전송된다.
+- radio, checkbox는 `value`가 전송된다. value가 없으면 `on`이 넘어간다.
+
+#### 값 받기
+
+```jsp
+<%
+    request.setCharacterEncoding("UTF-8");                  // POST 한글 처리
+    String name = request.getParameter("name");             // 값 1개
+    String[] hobby = request.getParameterValues("hobby");   // 값 여러 개 (checkbox, select multiple)
+%>
+<% if (hobby != null) {
+       for (String h : hobby) { %>
+         <li><%= h %></li>
+<%     }
+   } else { %>
+     <span style="color:red">취미가 없습니다</span>
+<% } %>
+```
+
+checkbox를 하나도 선택하지 않으면 빈 배열이 아니라 **null**이 온다.
+
+| 주소 | getParameter("id") |
+|---|---|
+| `output2.jsp?id=admin` | `"admin"` |
+| `output2.jsp?id=` | `""` (빈 문자열) |
+| `output2.jsp` | `null` |
+
+주소의 `?`, `=`, `&` 앞뒤에는 공백을 넣지 않는다. `? id=admin`이라고 쓰면 이름이 `" id"`가 돼서 `id`로 받으면 null이다.
+
+#### request가 알려주는 정보
+
+`http://localhost:8080/JSPBasicProject_4/exam/output.jsp?name=...`로 접속했을 때
+
+| 메소드 | 결과 |
+|---|---|
+| `getRequestURL()` | `http://localhost:8080/JSPBasicProject_4/exam/output.jsp` |
+| `getRequestURI()` | `/JSPBasicProject_4/exam/output.jsp` (MVC에서 요청을 구분할 때 쓴다) |
+| `getContextPath()` | `/JSPBasicProject_4` (프로젝트 경로) |
+| `getServerName()`, `getServerPort()` | `localhost`, `8080` |
+| `getRemoteAddr()` | 접속한 사용자의 IP (IP당 조회수 한 번만 올리기 등) |
+| `getMethod()` | `GET` 또는 `POST` |
+
+#### 화면 이동: sendRedirect와 forward
+
+```
+send.jsp  →  middle.jsp?id=admin  →  result.jsp
+```
+
+```jsp
+<% response.sendRedirect("result.jsp"); %>     <%-- result.jsp에서 id = null --%>
+<% pageContext.forward("result.jsp"); %>       <%-- result.jsp에서 id = admin --%>
+```
+
+| | sendRedirect | forward |
+|---|---|---|
+| 이동하는 곳 | 브라우저가 새 주소로 다시 요청 | 서버 안에서 다른 JSP로 넘김 |
+| 주소창 | `result.jsp`로 바뀐다 | `middle.jsp` 그대로 |
+| request 값 | 사라진다 (새 request) | 유지된다 |
+| 쓰임 | 글쓰기, 수정, 삭제 후 목록으로 | 처리한 결과를 화면 JSP로 넘길 때 (MVC) |
+
+글쓰기 후에 forward를 쓰면 새로고침할 때 글이 또 등록될 수 있다. 그래서 sendRedirect를 쓴다.
+
+</details>
+
+<details>
+<summary>20. DBCP, Bootstrap 게시판 (12.30)</summary>
+
+#### DBCP (DataBase Connection Pool)
+
+DB 연결 객체(Connection)를 풀(Pool)에 보관해두고 빌려 쓰고 반납하는 기술
+
+| | DBCP 없이 | DBCP |
+|---|---|---|
+| 요청마다 | 새로 연결하고 끊는다 | 풀에서 빌리고 반납한다 |
+| 속도 | 연결할 때 시간이 많이 걸린다 | 만들어둔 연결을 써서 빠르다 |
+| 사용자가 많을 때 | 연결 수가 계속 늘어 DB에 부담 | 최대 개수를 제한한다 |
+
+```
+사용자 요청 → 풀에서 Connection 빌리기 → SQL 실행 → 반납 → 다음 사용자가 재사용
+```
+
+#### 설정: context.xml의 Resource (관리는 톰캣)
+
+```xml
+<Resource
+    name="jdbc/oracle"
+    auth="Container"
+    type="javax.sql.DataSource"
+    driverClassName="oracle.jdbc.driver.OracleDriver"
+    url="jdbc:oracle:thin:@localhost:1521:xe"
+    username="계정"
+    password="비밀번호"
+    maxTotal="10"
+    maxIdle="10"
+    maxWaitMillis="-1"
+/>
+```
+
+| 속성 | 뜻 |
+|---|---|
+| `name` | 찾을 때 쓰는 이름 (별칭) |
+| `auth` | 관리하는 곳. Container = 톰캣 |
+| `type` | 연결을 꺼내 주는 객체 (DataSource) |
+| `maxTotal` | 동시에 쓸 수 있는 최대 연결 수 |
+| `maxIdle` | 쓰지 않을 때 풀에 남겨두는 최대 연결 수 |
+| `maxWaitMillis` | 연결이 모두 사용 중일 때 기다리는 시간. -1은 무한정 |
+
+톰캣 7까지는 `maxTotal`이 `maxActive`, `maxWaitMillis`가 `maxWait`였다.
+
+#### DAO에서 연결 얻기
+
+```java
+public void getConnection() {
+    try {
+        Context init = new InitialContext();
+        Context c = (Context) init.lookup("java:comp/env");    // 톰캣이 관리하는 이름 저장소
+        DataSource ds = (DataSource) c.lookup("jdbc/oracle");  // Resource의 name
+        conn = ds.getConnection();                             // 풀에서 빌리기
+    } catch (Exception ex) {
+        ex.printStackTrace();
+    }
+}
+```
+
+- `conn.close()`는 연결을 끊는 게 아니라 풀에 **반납**하는 것이 된다.
+- finally에서 close를 빠뜨리면 반납이 안 된다. 10개를 다 쓰면 다음 사용자는 계속 기다리게 된다.
+- SQL을 실행하는 코드는 그대로고 연결을 얻는 부분만 바뀐다. JSP도 바뀌지 않는다.
+
+#### Bootstrap 게시판에서 쓴 class
+
+| class | 모양 |
+|---|---|
+| `table`, `table-hover` | 표 / 마우스 올린 줄 강조 |
+| `danger` (tr, th) | 연한 빨간 배경 |
+| `text-center` | 가운데 정렬 |
+| `input-sm` | 작은 입력창 |
+| `btn btn-sm btn-primary` | 버튼 + 작은 크기 + 파란색 (`btn-info`, `btn-success`, `btn-warning`) |
+
+글쓰기 → 저장 → 목록 흐름은 10번과 같다.
+
+</details>
 </details>
