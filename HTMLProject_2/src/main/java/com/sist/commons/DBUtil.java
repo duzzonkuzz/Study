@@ -1,4 +1,4 @@
-package com.sist.commos;
+package com.sist.commons;
 import java.sql.*;
 public class DBUtil {
    private Connection conn;
@@ -37,5 +37,3 @@ public class DBUtil {
 	   }catch(Exception ex) {}
    }
 }
-
-

@@ -1,29 +1,39 @@
 package com.sist.dao;
 /*
- * 연동이 안 됨 
- * 
- * 브라우저 ------- 자바 ---------- 오라클
- *       servlet/jsp|     jdbc        |
- *              기본문법,라이브러리      sql
- *               파이썬 /c# / 코틀린 
- *   자바 -> jsp servlet spring boot
- *   
- *   
- * 
- *  데이터 베이스 연동
- *   jdbc  자바로 데이터베이스 ㅕㄴ동
- *     | 
- *   dbcp
- *     |
- *   orm(dbcp포함) -> MyBatis(동적 쿼리) / jpa (querydsl)
- *   
- *    요청 (오라클이 알 수 있는 언어로 전송) sql
+ *                연동이 안됨 (HTML,CSS,JavaScript) => 브라우저안에서만 작동 
+ *                          외부 프로그램하고 연동이 안됨 
+ *                          => 화면 UI
+ *                          => 브라우저는 HTML / XML 실행이 가능 
+ *      --------------------------------
+ *      |                              |
+ *    브라우저  =======  자바  ======== 오라클 
+ *          Servlet/JSP       JDBC   | SQL문장 
+ *                      | 기본 문법 / 라이브러리 
+ *                      
+ *                    파이썬 / C# / Kotlin ...
+ *    자바 => JSP / Servlet / SpringBoot 
+ *    파이썬 => 기본 문법 / Django / FastAPI => 기계연결 
+ *    ---------------------------------------------  
+ *    데이터베이스 연동 
+ *    1) JDBC => 자바로 데이터베이스 연동  
+ *        |
+ *    2) DBCP
+ *        | 
+ *    3) ORM (DBCP포함) => MyBatis (동적 쿼리) / JPA (QueryDSL)
+ *    
+ *         요청 (오라클이 알수 있는 언어로 전송) => SQL
+ *    자바  ======= 오라클 
+ *         응답 (실행 결과 전송) 
+ *             요청 => 데이터 전송 
+ *    브라우저   =====   자바
+ *             응답 <= HTML
+ *             
  *    
  */
 import java.util.*;
 import java.sql.*;
 import com.sist.vo.*;
-import com.sist.commos.*;
+import com.sist.commons.*;
 public class FoodDAO {
   private Connection conn;
   private PreparedStatement ps;
@@ -179,9 +189,9 @@ public class FoodDAO {
 		  vo.setPhone(rs.getString(5));
 		  vo.setAddress(rs.getString(6));
 		  vo.setScore(rs.getDouble(7));
-		  //vo.setTheme(rs.getString(8));
+		  vo.setTheme(rs.getString(8));
 		  vo.setTime(rs.getString(9));
-		 // vo.setPrice(rs.getString(10));
+		  vo.setPrice(rs.getString(10));
 		  vo.setContent(rs.getString(11));
 		  vo.setParking(rs.getString(12));
 		  rs.close();
