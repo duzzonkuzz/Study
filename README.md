@@ -6049,4 +6049,1338 @@ list.stream()
 - static 변수는 `MusicManager.list`처럼 클래스 이름으로 쓴다. 객체를 안 만들어도 static 블록은 실행된다.
 
 </details>
+
+</details>
+
+<details>
+<summary><b>Web</b></summary>
+
+<details>
+<summary>01. 인터넷과 웹, HTML 기본 구조 (12.16)</summary>
+
+#### 인터넷과 웹
+
+| 구분 | 뜻 |
+|---|---|
+| 인터넷 | 전 세계 컴퓨터를 연결하는 통신망 (TCP/IP 기반) |
+| 웹 (WWW) | 인터넷 위에서 동작하는 정보 서비스. 하이퍼링크로 문서를 연결한다 |
+| IP 주소 | 네트워크 장치의 구분 번호 |
+| DNS | 도메인 이름(naver.com)을 IP 주소로 바꿔준다 |
+| HTTP / HTTPS | 브라우저와 서버가 데이터를 주고받는 규칙 (HTTPS는 암호화) |
+
+- HTML은 뼈대, CSS는 디자인, JavaScript는 동작을 맡는다.
+- 웹 표준: 브라우저(크롬, 엣지, 사파리 등)가 같은 문법을 따르도록 정한 규칙. HTML, CSS는 정해진 태그와 속성만 쓸 수 있다.
+- 클라이언트(브라우저)가 요청하면 서버(자바)가 처리해서 HTML로 응답한다.
+
+| HTTP 상태 코드 | 뜻 |
+|---|---|
+| 200 | 정상 |
+| 400 | 잘못된 요청 (보낸 데이터가 다름) |
+| 401 / 403 | 인증 필요 / 접근 거부 |
+| 404 | 파일 없음 (경로 오류) |
+| 500 | 서버 내부 오류 (자바 코드 에러) |
+
+#### HTML5
+
+이전 태그를 그대로 쓰면서 의미 있는 태그를 추가했다. 시맨틱 태그(`header`, `nav`, `section`), `video`, `audio`, `canvas`, 웹 스토리지(localStorage, sessionStorage), 드래그 앤 드롭
+
+#### 기본 구조
+
+```html
+<!DOCTYPE html>                  <!-- HTML5 문서 -->
+<html>
+<head>                           <!-- 설정. 화면에 안 나온다 -->
+  <meta charset="UTF-8">         <!-- 한글 설정 -->
+  <title>탭 이름</title>
+  <style> h1 { color: red; } </style>                 <!-- 디자인 (CSS) -->
+  <script> function click1() { alert("클릭"); } </script>  <!-- 동작 (JS) -->
+</head>
+<body>                           <!-- 화면에 출력되는 부분 -->
+  <button onclick="click1()">Hello HTML5</button>
+</body>
+</html>
+```
+
+| 용어 | 뜻 | 자바로 치면 |
+|---|---|---|
+| 태그 | `<h1>`, `</h1>` 같은 명령어 | 클래스 |
+| 속성 | 태그에 주는 값 (`<a href="주소">`) | 멤버변수 |
+| 요소 | 여는 태그 + 내용 + 닫는 태그 (`<h1>제목</h1>`) | 객체 |
+
+- 단독 태그(닫는 태그 없음): `<br>`, `<hr>`, `<img>`, `<input>`
+- 태그와 속성은 소문자, 속성 값은 큰따옴표로 감싼다.
+- CSS, JS를 넣는 위치: 인라인(`style=""`, `onclick=""`) / 내부(`<style>`, `<script>`) / 외부 파일(`<link>`, `<script src="">`)
+- HTML, CSS는 틀려도 에러 없이 화면만 이상해진다. JS 에러는 F12 → Console에서 확인
+
+</details>
+
+<details>
+<summary>02. HTML 태그 - 글자, 링크, 이미지, 동영상, 목록 (12.16)</summary>
+
+#### block과 inline
+
+| 종류 | 출력 | 예 |
+|---|---|---|
+| block | 한 줄 전체를 차지 (println) | `h1~h6`, `p`, `pre`, `hr`, `ul`, `ol`, `table`, `div`, `blockquote` |
+| inline | 내용 크기만큼만 차지 (print) | `a`, `b`, `strong`, `span`, `img`, `input`, `iframe` |
+
+#### 글자 태그
+
+| 태그 | 쓰임 |
+|---|---|
+| `<h1>` ~ `<h6>` | 제목 (주로 h1, h3) |
+| `<br>` | 줄바꿈 |
+| `<p>` | 문단 |
+| `<pre>` | 쓴 그대로 출력 (줄바꿈, 공백 유지) → 상세보기, 줄거리 |
+| `<hr>` | 가로선 |
+| `<b>`, `<strong>` | 굵게 / 중요한 내용 강조 |
+| `<i>`, `<em>` | 기울임 / 강조 |
+| `<sup>`, `<sub>` | 위첨자(new, 특가), 아래첨자 |
+| `<del>`, `<ins>` | 취소선(할인 전 가격), 밑줄 |
+| `<mark>`, `<small>` | 형광 표시, 작은 글씨 |
+| `<blockquote>`, `<address>` | 인용문, 연락처 정보 |
+
+`<font>`, `<marquee>`는 HTML5에서 더 이상 쓰지 않는 태그다. 색, 크기, 글꼴은 CSS(`style="color:red"`)로 바꾼다.
+
+#### 특수 문자
+
+| 코드 | 문자 | 쓰임 |
+|---|---|---|
+| `&nbsp;` | 공백 | 버튼 사이 띄우기, 답글 들여쓰기 |
+| `&lt;` `&gt;` | `<` `>` | 이전 / 다음 |
+| `&laquo;` `&raquo;` | « » | 페이지 나누기 (이전 10, 다음 10) |
+| `&amp;` | & | |
+
+#### 링크 `<a>`
+
+```html
+<a href="https://www.naver.com" target="_blank">네이버</a>   <!-- _blank: 새 창, _self: 현재 창(기본) -->
+
+<a href="#b">B로 이동</a>  ...  <pre id="b">...</pre>        <!-- 같은 페이지 안에서 id 위치로 이동 -->
+```
+
+- 화면 UI에서 가장 많이 쓴다. GET 방식으로만 이동한다. (JS는 `location.href`, 자바는 `sendRedirect`)
+- CSS로 밑줄 없애기: `a { text-decoration: none; }`, 마우스 올리면 `a:hover { ... }`
+
+#### 이미지, 동영상
+
+```html
+<img src="../images/r1.jpg">                                  <!-- 프로젝트 폴더 안 이미지 -->
+<img src="https://recipe1.ezmember.co.kr/...jpg">             <!-- 원격 이미지 (크롤링한 주소) -->
+<img src="..." onerror="this.src='no-image.jpg'">             <!-- 이미지가 없을 때 대체 -->
+
+<iframe src="https://www.youtube.com/embed/유튜브키" width="500" height="450"></iframe>   <!-- 유튜브 -->
+<iframe src="html_10.html" width="700" height="600"></iframe>                          <!-- 다른 HTML 포함 -->
+```
+
+- `<iframe>`은 닫는 태그 `</iframe>`가 꼭 있어야 한다.
+- 다른 화면을 포함하는 기능은 나중에 JSP `<jsp:include>`, Thymeleaf로 한다.
+
+#### 목록
+
+```html
+<ul>                <!-- 순서 없음 → 메뉴 -->
+  <li>홍길동</li>
+  <li>박문수</li>
+</ul>
+
+<ol>                <!-- 순서 있음 (1, 2, 3) → 시험 보기 -->
+  <li>자바</li>
+  <li>오라클</li>
+</ol>
+
+<dl>                <!-- 제목 + 설명 → 상세보기 -->
+  <dt>자바</dt>
+  <dd>데이터 관리 (오라클, 브라우저 연동)</dd>
+</dl>
+```
+
+`<li>` 안에 다른 목록을 넣으면 중첩 목록이 된다.
+
+#### 다음에 배울 태그
+
+표 `<table>`, 입력 `<input>`(text, password, radio, checkbox, file, date ...), `<textarea>`, `<select>`, 화면 분할 `<div>`, `<span>`
+
+</details>
+
+<details>
+<summary>03. 목록 보충, 테이블 (12.17)</summary>
+
+#### 목록 보충
+
+```html
+<ol type="A">          <!-- A, B, C 순서 (type="1", "a", "I"도 있다) -->
+  <li>벤치마킹</li>
+  <li>요구사항 분석</li>
+</ol>
+
+<ol reversed>          <!-- 3, 2, 1 거꾸로 -->
+  <li>3단계</li>
+  <li>2단계</li>
+</ol>
+
+<!-- 가로 메뉴: li는 block이라 세로로 나오는데, inline으로 바꾸면 한 줄로 -->
+<ul>
+  <li style="display: inline;">홈</li>
+  <li style="display: inline;">회원가입</li>
+  <li style="display: inline;">커뮤니티</li>
+</ul>
+```
+
+#### 테이블: 목록 출력에 가장 많이 쓴다
+
+| 태그 | 뜻 |
+|---|---|
+| `<table>` | 표 전체 |
+| `<tr>` | 한 줄 (행) |
+| `<th>` | 제목 칸 (굵게, 가운데 정렬) |
+| `<td>` | 데이터 칸 |
+| `<thead>`, `<tbody>`, `<tfoot>` | 제목 / 내용 / 요약 부분 나누기 |
+
+```html
+<table border="1">
+  <thead>
+    <tr>
+      <th>이름</th><th>주소</th><th>전화</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>홍길동</td><td>서울</td><td>010-1111-1111</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td colspan="3" style="text-align: right;"><a href="#">홈으로</a></td>   <!-- 칸 3개를 가로로 합치기 -->
+    </tr>
+  </tfoot>
+</table>
+
+<table border="1">
+  <tr>
+    <td rowspan="2">월요일</td>    <!-- 칸 2개를 세로로 합치기 -->
+    <td>9시</td><td>html</td>
+  </tr>
+  <tr>
+    <td>13시</td><td>css</td>       <!-- 위에서 합쳐졌으니 요일 칸은 안 쓴다 -->
+  </tr>
+</table>
+```
+
+- colspan: 가로 합치기 / rowspan: 세로 합치기. 합쳐진 만큼 다음 줄의 `<td>` 개수를 줄인다.
+- 정렬은 CSS로: 가로 `text-align: left / center / right`, 세로 `vertical-align: top / middle / bottom`
+
+</details>
+
+<details>
+<summary>04. JSP - 맛집 목록, 상세보기 (12.17)</summary>
+
+JSP = HTML 안에 자바 코드를 넣은 파일. 서버(Tomcat)가 자바를 실행해서 결과를 HTML로 만들어 브라우저에 보낸다. 오라클 데이터는 기존 FoodDAO, FoodVO(21번)를 그대로 쓴다.
+
+| 문법 | 뜻 |
+|---|---|
+| `<%@ page import="java.util.*, com.sist.dao.*" %>` | 지시자. 인코딩, import 설정 |
+| `<% 자바 코드 %>` | 스크립트릿. 자바 실행 (변수, for, if) |
+| `<%= 값 %>` | 표현식. 값을 화면에 출력 (`out.print`) |
+
+#### 목록 (list.jsp)
+
+```jsp
+<%
+    String strPage = request.getParameter("page");   // list.jsp?page=2 → "2"
+    if (strPage == null)                             // 처음 들어오면 page가 없다
+        strPage = "1";
+    int curpage = Integer.parseInt(strPage);
+    List<FoodVO> list = FoodDAO.getInstance().foodListData(curpage);
+%>
+<div class="row">
+<% for (FoodVO vo : list) { %>                      <!-- 자바 for문 안에 HTML 반복 -->
+  <div class="col-md-3">
+    <a href="detail.jsp?no=<%= vo.getNo() %>">        <!-- 클릭하면 번호를 들고 상세보기로 -->
+      <img src="http://menupan.com<%= vo.getPoster() %>" style="width:245px; height:200px">
+      <p><%= vo.getName() %></p>
+    </a>
+  </div>
+<% } %>
+</div>
+```
+
+- `request.getParameter("이름")`: 주소 뒤 `?이름=값`(쿼리스트링)이나 form으로 보낸 값을 받는다. 항상 String으로 온다.
+- 자바 Swing에서 JLabel에 이미지를 넣던 목록(21번)이 브라우저에서는 `<img>` 반복이 된다.
+
+#### 상세보기 (detail.jsp)
+
+```jsp
+<%
+    String no = request.getParameter("no");          // detail.jsp?no=5
+    FoodVO vo = FoodDAO.getInstance().foodDetailData(Integer.parseInt(no));
+%>
+<table class="table">
+  <tr>
+    <td rowspan="8"><img src="http://menupan.com<%= vo.getPoster() %>"></td>
+    <td colspan="2"><h3><%= vo.getName() %> <span style="color:orange"><%= vo.getScore() %></span></h3></td>
+  </tr>
+  <tr>
+    <th>주소</th><td><%= vo.getAddress() %></td>
+  </tr>
+  ...
+</table>
+<button onclick="history.back()">목록</button>     <!-- 뒤로가기 -->
+```
+
+- 포스터 칸은 rowspan="8"로 세로 8줄을 합치고, 오른쪽에 정보를 한 줄씩 넣는다.
+
+#### Bootstrap, 카카오 지도
+
+- Bootstrap: CSS를 직접 안 짜고 class 이름으로 디자인한다. `<link>`로 불러온 뒤 `container`, `row`, `col-md-3`(한 줄 12칸 중 3칸 → 4개씩), `thumbnail`, `table`, `btn` 같은 class를 쓴다.
+- 카카오 지도 API: 주소로 좌표를 찾아서 지도에 마커를 표시한다. 주소 자리에 `'<%= vo.getAddress() %>'`를 넣어서 가게마다 지도가 바뀐다.
+
+```javascript
+geocoder.addressSearch('<%= vo.getAddress() %>', function(result, status) {
+    if (status === kakao.maps.services.Status.OK) {
+        var coords = new kakao.maps.LatLng(result[0].y, result[0].x);   // 주소 → 좌표
+        new kakao.maps.Marker({ map: map, position: coords });            // 마커 표시
+        map.setCenter(coords);                                            // 지도 중심 이동
+    }
+});
+```
+
+- 글자 넘치면 ...으로 자르기: `overflow: hidden; white-space: nowrap; text-overflow: ellipsis;`
+- 지금은 JSP 안에 자바 코드가 섞여 있다. 나중에 MVC, Spring에서는 자바 처리와 화면을 나눈다.
+
+</details>
+<details>
+<summary>05. id와 class, figure, 입력 태그 (12.18)</summary>
+
+#### 모든 태그가 가지는 속성
+
+| 속성 | 뜻 | CSS, jQuery, Jsoup에서 |
+|---|---|---|
+| `id` | 태그 구분자. 한 페이지에 하나만 (중복 X) | `#a` |
+| `class` | 태그 구분자. 여러 태그에 같은 이름 가능 | `.b` |
+| `style` | 그 태그에만 CSS 적용 | |
+
+자바 크롤링에서 쓰던 `doc.select("table.list-wrap")`의 `.`이 이 class다.
+
+#### img 속성, figure
+
+| 속성 | 뜻 |
+|---|---|
+| `src` | 이미지 경로 (폴더 또는 원격 주소) |
+| `alt` | 이미지가 안 나올 때 대신 보이는 글자 (시각장애인용 화면 낭독기도 읽는다) |
+| `title` | 마우스를 올리면 뜨는 풍선 도움말 |
+| `width`, `height` | 크기 |
+
+```html
+<figure>                                   <!-- 이미지 + 설명을 하나로 묶기 → 상품 목록 -->
+  <img src="https://recipe1.ezmember.co.kr/...jpg" alt="레시피">
+  <figcaption>애호박 볶음 레시피</figcaption>
+</figure>
+```
+
+#### 입력 태그
+
+| 태그 | 모양 |
+|---|---|
+| `<input type="text">` | 한 줄 입력 (ID, 이름, 주소) |
+| `<input type="password">` | 비밀번호 (●●●) |
+| `<input type="email">` | 이메일. 전송할 때 형식 검사 |
+| `<input type="radio">` | 하나만 선택 (성별) |
+| `<input type="checkbox">` | 여러 개 선택 (취미) |
+| `<input type="date">` | 달력 |
+| `<input type="file">` | 파일 업로드 |
+| `<input type="number" min="1" max="100">` | 숫자 증감 (Spinner) |
+| `<input type="range" min="1" max="100">` | 슬라이더 |
+| `<input type="hidden">` | 화면에 안 보이고 값만 보낼 때 (글 번호 등) |
+| `<textarea rows="10" cols="50"></textarea>` | 여러 줄 입력 |
+| `<select>` + `<option>` | 선택 목록 (콤보박스) |
+
+```html
+<!-- radio는 name이 같아야 그중 하나만 선택된다. name이 없으면 둘 다 선택되고 해제도 안 된다 -->
+<input type="radio" name="sex" checked>남자     <!-- checked: 처음부터 선택 -->
+<input type="radio" name="sex">여자
+
+<select multiple>                    <!-- multiple: 여러 개 선택 -->
+  <option>자바</option>
+  <option>오라클</option>
+</select>
+
+<select>
+  <optgroup label="백엔드">           <!-- 선택 목록 그룹 나누기 -->
+    <option>자바</option>
+    <option>스프링부트</option>
+  </optgroup>
+  <optgroup label="프론트엔드">
+    <option>HTML</option>
+  </optgroup>
+</select>
+
+<fieldset>                           <!-- 입력창을 테두리로 묶기 -->
+  <legend>기본 정보</legend>          <!-- 테두리 위 제목 -->
+  이름: <input type="text" placeholder="이름 입력">   <!-- placeholder: 비어 있을 때 보이는 안내 글자 -->
+</fieldset>
+```
+
+| 버튼 | 하는 일 |
+|---|---|
+| `<input type="submit">`, `<button type="submit">` | form 안의 값을 서버로 전송 |
+| `<input type="reset">`, `<button type="reset">` | form 안의 입력값 전부 지우기 |
+| `<input type="button">`, `<button type="button">` | 아무 동작 없음. JS로 기능을 붙인다 (중복체크) |
+
+`<button>`은 type을 안 적으면 submit이다.
+
+</details>
+
+<details>
+<summary>06. 회원가입 폼, jQuery 테이블 검색 (12.18)</summary>
+
+#### 회원가입 폼 (Bootstrap + table)
+
+```html
+<form>
+<table class="table">
+  <tr>
+    <th class="text-center">아이디</th>
+    <td>
+      <input type="text" name="id" size="20" class="input-sm">
+      <button type="button">중복체크</button>
+    </td>
+  </tr>
+  <tr>
+    <th class="text-center">성별</th>
+    <td>
+      <label><input type="radio" name="sex" checked> 남자</label>   <!-- label: 글자를 눌러도 선택된다 -->
+      <label><input type="radio" name="sex"> 여자</label>
+    </td>
+  </tr>
+  <tr>
+    <th class="text-center">우편번호</th>
+    <td>
+      <input type="text" name="post" size="10" readonly>        <!-- readonly: 직접 입력 못 함 → 주소검색으로만 채운다 -->
+      <button type="button">주소검색</button>
+    </td>
+  </tr>
+  ...
+  <tr>
+    <td colspan="2" class="text-center">
+      <button type="submit">회원가입</button>
+      <button type="reset">취소</button>
+    </td>
+  </tr>
+</table>
+</form>
+```
+
+- 입력창은 `<form>` 안에 있어야 submit 버튼으로 전송된다.
+- 서버(JSP)에서 `request.getParameter("id")`로 받으려면 입력창에 `name`이 있어야 한다. name이 없는 입력창은 값이 안 넘어간다.
+- `readonly`는 수정만 막고 값은 전송된다. `disabled`는 값도 전송되지 않는다.
+
+#### jQuery로 테이블 검색
+
+검색창에 글자를 칠 때마다 이름 칸에 그 글자가 있는 행만 보여준다. (서버 없이 브라우저에서 처리)
+
+```html
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script>
+$(function() {                                    // 페이지가 다 읽힌 뒤 실행
+    $('#keyword').keyup(function() {              // id="keyword" 입력창에서 키를 뗄 때마다
+        let k = $(this).val();                    // 입력한 글자
+        $('#user-table > tbody > tr').hide();     // 모든 행 숨기기
+        $('#user-table > tbody > tr > td:nth-child(2):contains("' + k + '")')   // 2번째 칸(이름)에 k가 들어간 칸
+            .parent().show();                     // 그 칸의 행(tr)만 다시 보이기
+    });
+});
+</script>
+
+<input type="text" id="keyword">
+<table id="user-table">
+  <thead> <tr><th>사번</th><th>이름</th><th>직위</th><th>입사일</th><th>급여</th></tr> </thead>
+  <tbody> <tr><td>1001</td><td>김민준</td>...</tr> ... </tbody>
+</table>
+```
+
+- `$('선택자')`: CSS 선택자로 태그를 찾는다. `#keyword` = id, `>` = 바로 아래 자식
+- 검색창을 비우면 `contains("")`가 모든 칸에 맞아서 전체가 다시 보인다.
+
+</details>
+<details>
+<summary>07. CSS 기초, 기본 선택자, 속성 선택자, 관계 선택자 (12.21)</summary>
+
+#### HTML 정리 보충
+
+| 속성 | 쓰는 곳 |
+|---|---|
+| `name` | 입력값을 자바(서버)로 보낼 때 이름 (`request.getParameter("name값")`) |
+| `id`, `class` | CSS, JavaScript에서 태그를 찾을 때 |
+| `value` | 입력창의 값 |
+| `disabled`, `autofocus` | 비활성화 / 페이지 열리면 바로 커서 |
+
+시맨틱 태그(레이아웃용): `<header>`, `<nav>`(메뉴), `<section>`, `<article>`, `<aside>`, `<footer>`. 모양은 div랑 같고 이름으로 역할을 알려준다.
+
+#### CSS 개념
+
+HTML = 화면 구조, CSS = 디자인(색, 글꼴, 여백, 테두리, 배치, 반응형), JavaScript = 동작(이벤트, 검색)
+
+| 적용 방법 | 쓰는 법 | 쓰임 |
+|---|---|---|
+| 외부 CSS | `<link rel="stylesheet" href="파일.css">` | 사이트 공통 디자인 |
+| 내부 CSS | `<head>` 안 `<style> ... </style>` | 그 페이지만 |
+| 인라인 CSS | `<태그 style="color:red">` | 그 태그 하나만 |
+
+```css
+선택자 {
+    속성: 값;          /* 여러 개 가능, 끝마다 ; */
+    속성: 값;
+}
+/* CSS 주석은 이것만 된다 */
+```
+
+#### 기본 선택자
+
+| 선택자 | 예 | 고르는 것 |
+|---|---|---|
+| `*` | `* { margin:0; padding:0; }` | 전체 (기본 여백 초기화에 쓴다) |
+| 태그명 | `h3 { }` | 모든 h3 |
+| `#id` | `#red { }` | id="red" 하나 (id는 페이지에서 중복 X) |
+| `.class` | `.red { }` | class="red" 전부 (여러 태그 가능) |
+| `A, B` | `h1, h2 { }` | 여러 선택자에 같은 스타일 |
+
+같은 태그에 여러 스타일이 겹치면 id > class > 태그명 순서로 이긴다.
+
+#### 속성 선택자
+
+| 선택자 | 뜻 | 자바로 치면 |
+|---|---|---|
+| `input[type="text"]` | 값이 같은 것 | equals |
+| `img[src*="logo"]` | 값에 포함 | contains |
+| `a[href^="https"]` | 값이 이걸로 시작 | startsWith |
+| `img[src$="jpg"]` | 값이 이걸로 끝남 | endsWith |
+| `input:not([type="text"])` | 아닌 것 | ! |
+
+id, class 없이도 태그를 고를 수 있어서 크롤링(Jsoup), jQuery에서도 같은 문법을 쓴다.
+
+#### 관계 선택자
+
+```
+div.box
+ ├ h1
+ ├ p         ← 자손 (바로 아래)
+ ├ p
+ └ section
+    └ p      ← 후손 (자손의 자손까지)
+```
+
+| 선택자 | 뜻 | 예 |
+|---|---|---|
+| `A B` (공백) | A 안의 모든 B (후손) | `.box p` → p 4개 전부 |
+| `A > B` | A 바로 아래 B만 (자손) | `.box > p` → section 안 p는 제외 |
+| `A + B` | A 바로 다음 B 하나 (인접 형제) | `h1 + p` → 첫 번째 p |
+| `A ~ B` | A 뒤에 오는 모든 B (일반 형제) | `h1 ~ p` → h1 뒤 p 전부 |
+
+HTML은 브라우저 안에서 이런 트리 구조(DOM)로 저장된다. CSS, JavaScript 모두 이 구조로 태그를 찾는다.
+
+</details>
+
+<details>
+<summary>08. CSS 선택자 - 반응, 상태, 구조, 링크 (12.21)</summary>
+
+#### 반응 선택자
+
+| 선택자 | 적용되는 때 | 쓰임 |
+|---|---|---|
+| `:hover` | 마우스를 올렸을 때 | 버튼, 메뉴, 이미지 카드 |
+| `:active` | 마우스를 누르고 있는 동안 | 버튼 눌리는 느낌 |
+| `:focus` | 입력창에 커서가 있을 때 | 입력창 테두리 강조 |
+
+```css
+img:hover { opacity: 0.3; border: 3px solid green; }   /* opacity: 0.0(투명) ~ 1.0 */
+
+nav a {
+    display: inline-block;
+    padding: 15px 20px;        /* 위아래 15, 좌우 20 (값 4개면 위 오른쪽 아래 왼쪽, 시계방향) */
+    color: #334155;            /* 색: 이름(red), rgb(255,255,255), 16진수(#334155) */
+    text-decoration: none;     /* 밑줄 제거 */
+}
+nav a:active { background: #dbeafe; }
+```
+
+#### 상태 선택자
+
+| 선택자 | 적용되는 때 |
+|---|---|
+| `:checked` | 체크박스, 라디오, `<option>`이 선택됐을 때 |
+| `:enabled` / `:disabled` | 사용 가능 / disabled 속성이 있을 때 |
+
+```css
+input[type="checkbox"]:checked + span { color: #2563eb; font-weight: bold; }   /* 체크하면 옆 글자 강조 */
+input[type="radio"]:checked { accent-color: #2563eb; }                          /* 체크 표시 색 */
+
+button:enabled { background: rgb(89, 69, 205); cursor: pointer; }   /* cursor: pointer → 손가락 모양 */
+button:disabled { background: #cbd5e1; }
+```
+
+쓰임: 약관 동의, 상품 옵션, 마이페이지/관리자 페이지 전체 선택
+
+#### 구조 선택자
+
+| 선택자 | 고르는 것 |
+|---|---|
+| `:first-child`, `:last-child` | 부모의 첫 번째 / 마지막 자식 |
+| `:nth-child(n)` | 부모의 n번째 자식 (1부터) |
+| `:nth-child(odd)`, `:nth-child(even)` | 홀수, 짝수 번째 → 게시판 줄마다 색 바꾸기 |
+| `:nth-child(3n)` | 3, 6, 9 ... |
+| `:nth-child(3n+1)` | 1, 4, 7 ... (n은 0부터 대입, 3 = 간격, 1 = 시작 위치) |
+| `:first-of-type`, `:last-of-type`, `:nth-of-type(n)` | 같은 태그끼리만 세서 고른다 |
+
+`p:first-child`는 "첫 번째 자식이 p일 때만" 고른다. `.box`처럼 첫 자식이 h1이면 아무것도 안 골라진다. 그럴 때는 `p:first-of-type`을 쓴다.
+
+#### 링크 선택자, 문자 선택자
+
+```css
+a:link    { color: blue; }      /* 방문 전 */
+a:visited { color: magenta; }   /* 방문한 링크 */
+a:hover   { color: white; background: orange; }
+a:active  { color: red; }       /* 순서를 link → visited → hover → active로 써야 다 적용된다 */
+```
+
+`::before`, `::after`(태그 앞뒤에 내용 추가), `::first-letter`, `::first-line`, `::selection`(드래그한 부분)
+
+#### 자주 쓰는 것
+
+기본(`*`, 태그, `#id`, `.class`), 속성(`[=]`, `[*=]`, `[^=]`, `[$=]`), 후손(공백), 자손(`>`), `:hover`, `:checked`, `:nth-child()`, `::before`, `::after`
+
+</details>
+<details>
+<summary>09. CSS 박스 모델, 주요 속성 (12.22)</summary>
+
+#### 박스 모델
+
+```
+┌──────────── margin (바깥 여백: 태그와 태그 사이) ────────────┐
+│  ┌───────── border (테두리) ─────────────────────────┐      │
+│  │  ┌────── padding (안쪽 여백: 테두리와 내용 사이) ─┐ │      │
+│  │  │              내용 (width × height)            │ │      │
+│  │  └──────────────────────────────────────────────┘ │      │
+│  └───────────────────────────────────────────────────┘      │
+└─────────────────────────────────────────────────────────────┘
+```
+
+#### margin, padding 값 쓰는 법 (시계 방향: 위 → 오른쪽 → 아래 → 왼쪽)
+
+| 쓰는 법 | 위 | 오른쪽 | 아래 | 왼쪽 |
+|---|---|---|---|---|
+| `margin: 10px;` | 10 | 10 | 10 | 10 |
+| `margin: 10px 20px;` | 10 | 20 | 10 | 20 |
+| `margin: 10px 20px 30px;` | 10 | 20 | 30 | 20 |
+| `margin: 10px 20px 30px 40px;` | 10 | 20 | 30 | 40 |
+
+- 한 방향만: `margin-top`, `margin-right`, `margin-bottom`, `margin-left` (padding도 같다)
+- 가운데 정렬: `margin: 0 auto;` → 좌우 여백을 자동으로 똑같이 나눈다. width가 정해진 block 태그에서만 된다.
+
+```css
+* { margin: 0; padding: 0; box-sizing: border-box; }   /* 브라우저 기본 여백 없애기 */
+
+div {
+    width: 200px;
+    height: 100px;
+    padding: 20px;
+}
+/* box-sizing 없음(content-box): 실제 크기 = 200 + 20 + 20 = 240px */
+/* box-sizing: border-box: padding, border까지 포함해서 200px 그대로 */
+```
+
+#### border
+
+```css
+border: 2px solid green;              /* 두께, 모양, 색 (순서 상관없음) */
+border-bottom: 2px solid #dbeafe;     /* 한 변만 */
+border-radius: 10px;                  /* 모서리 둥글게, 50%면 원 */
+```
+
+| border-style | 모양 |
+|---|---|
+| `solid` | 실선 |
+| `dotted` | 점선 |
+| `dashed` | 짧은 선 |
+| `double` | 두 줄 |
+| `groove`, `inset`, `outset` | 입체 |
+
+`border-radius: 50px 40px 20px 10px;`는 모서리 순서다. 왼쪽 위 → 오른쪽 위 → 오른쪽 아래 → 왼쪽 아래
+
+#### 주요 속성 (다음에 자세히)
+
+| 분류 | 속성 |
+|---|---|
+| 표시 | `display: none / block / inline / inline-block / flex` |
+| 배경 | `background`, `background-color`, `background-image`, `background-size` |
+| 글자 | `font-size`, `font-family`, `font-weight: bold` |
+| 문단 | `text-align`(가로 정렬), `vertical-align`(세로 정렬), `text-decoration`(밑줄), `line-height`(줄 간격), `letter-spacing`(자간), `white-space`(공백, 줄바꿈 처리) |
+| 위치 | `position: static(기본) / relative(원래 자리 기준) / absolute(부모 기준) / fixed(화면에 고정, 상단 메뉴)` |
+| 배치 | `float: left / right` + `clear`, `z-index`(겹칠 때 위아래 순서) |
+| 그림자 | `box-shadow: 0 4px 15px rgba(0,0,0,0.05);` |
+| 반응형 | `@media(max-width: 600px) { ... }` → 화면이 600px 이하일 때만 적용 |
+
+- 색: 이름(`red`), 16진수(`#f4f6fa`), `rgb(255,255,255)`, `rgba(0,0,0,0.5)`(마지막 값이 투명도 0.0~1.0)
+- 글자 크기 단위: `px`(고정), `em`(부모 글자 크기의 배수. 브라우저 기본은 16px → `2em` = 32px)
+- 같은 우선순위면 나중에 쓴 CSS가 적용된다. CSS 라이브러리: Bootstrap, Tailwind
+
+</details>
+
+<details>
+<summary>10. JSP 게시판 - 글쓰기, 목록 페이징 (12.22)</summary>
+
+```
+insert.jsp (입력 폼) → 등록 버튼 → insert_ok.jsp (DB에 INSERT) → list.jsp로 이동
+```
+
+#### 글쓰기 폼 (insert.jsp)
+
+```html
+<form action="insert_ok.jsp" method="post">      <!-- 어디로, 어떤 방식으로 보낼지 -->
+    <label>작성자</label>
+    <input type="text" name="name" required>      <!-- required: 비어 있으면 전송 안 됨 -->
+    <input type="password" name="pwd" required>
+    <input type="text" name="subject" required>
+    <textarea name="content" required></textarea>
+
+    <button type="submit">등록하기</button>
+    <button type="button" onclick="location.href='list.jsp'">취소</button>
+</form>
+```
+
+| method | 보내는 방식 | 쓰임 |
+|---|---|---|
+| GET | 주소 뒤에 붙인다 (`list.jsp?page=2`) | 목록, 검색, 상세보기 |
+| POST | 주소에 안 보이게 보낸다 | 글쓰기, 로그인, 회원가입 |
+
+- `name`이 서버에서 받을 이름이다. name이 없으면 값이 안 넘어간다.
+- `required`는 브라우저에서만 막는다. 서버에서도 확인하는 게 안전하다.
+
+#### 받아서 저장 (insert_ok.jsp)
+
+화면 없이 처리만 하고 다른 페이지로 넘긴다.
+
+```jsp
+<%
+    request.setCharacterEncoding("UTF-8");           // POST 한글 깨짐 방지 (getParameter보다 먼저)
+    String name = request.getParameter("name");      // input의 name="name" 값
+    String subject = request.getParameter("subject");
+    ...
+    BoardVO vo = new BoardVO();
+    vo.setName(name);
+    vo.setSubject(subject);
+    ...
+    new BoardDAO().boardInsert(vo);                  // 오라클에 INSERT (19번 DAO 그대로)
+    response.sendRedirect("list.jsp");               // 목록으로 이동
+%>
+```
+
+자바 Swing 게시판(19번)에서 화면 → VO → DAO로 넘기던 흐름이, 웹에서는 form → request → VO → DAO가 된다.
+
+#### 목록 페이징 (list.jsp)
+
+```jsp
+<%
+    String strPage = request.getParameter("page");
+    if (strPage == null) strPage = "1";
+    int curpage = Integer.parseInt(strPage);
+
+    BoardDAO dao = new BoardDAO();
+    List<BoardVO> list = dao.boardListData(curpage);
+    int count = dao.boardRowCount();                    // 전체 글 수
+    int totalpage = (int) Math.ceil(count / 10.0);      // 총 페이지
+    count = count - ((curpage - 1) * 10);               // 이 페이지 첫 번호 (최신 글이 큰 번호)
+%>
+<% for (BoardVO vo : list) { %>
+  <tr>
+    <td><%= count-- %></td>                            <!-- 출력하고 1씩 감소 → 번호가 빈칸 없이 이어진다 -->
+    <td><a href="detail.jsp?no=<%= vo.getNo() %>"><%= vo.getSubject() %></a></td>
+    ...
+  </tr>
+<% } %>
+```
+
+- 글을 지워도 번호가 1, 2, 3 ... 끊기지 않게 하려고 DB의 no 대신 count로 번호를 계산한다.
+
+**블록 페이징: [1][2][3][4][5] 다음 [6]...[10]**
+
+```jsp
+<%
+    final int BLOCK = 5;
+    int startPage = ((curpage - 1) / BLOCK * BLOCK) + 1;    // 1~5페이지 → 1, 6~10페이지 → 6
+    int endPage   = ((curpage - 1) / BLOCK * BLOCK) + BLOCK; // 1~5페이지 → 5, 6~10페이지 → 10
+    if (endPage > totalpage) endPage = totalpage;
+%>
+<% if (startPage > 1) { %> <a href="list.jsp?page=<%= startPage - 1 %>">«</a> <% } %>
+<% for (int i = startPage; i <= endPage; i++) { %>
+    <a href="list.jsp?page=<%= i %>" class="<%= i == curpage ? "active" : "" %>"><%= i %></a>
+<% } %>
+<% if (endPage < totalpage) { %> <a href="list.jsp?page=<%= endPage + 1 %>">»</a> <% } %>
+```
+
+- `(curpage - 1) / BLOCK`은 정수 나눗셈이라 소수점이 버려진다. 7페이지면 (6 / 5) × 5 + 1 = 6
+- JSP 주석은 `<%-- --%>`. HTML 주석(`<!-- -->`)과 달리 브라우저 소스 보기에도 안 나온다.
+
+</details>
+<details>
+<summary>11. CSS 가시 속성, display, 레이아웃 태그 (12.23)</summary>
+
+#### 숨기는 방법 3가지
+
+| 속성 | 화면 | 자리(공간) |
+|---|---|---|
+| `display: none` | 안 보임 | 없어진다 (뒤 요소가 당겨 올라옴) |
+| `visibility: hidden` | 안 보임 | 그대로 남는다 |
+| `opacity: 0` | 투명해서 안 보임 (0.0~1.0) | 그대로 남고, 클릭도 된다 |
+
+쓰임: 로그인한 본인 글에만 수정, 삭제 버튼 보이기 / 메뉴 열기, 닫기
+
+#### display
+
+| 값 | 배치 | width, height |
+|---|---|---|
+| `block` | 한 줄 전체 차지, 다음 요소는 아래로 (println) | 지정 가능 |
+| `inline` | 내용만큼만 차지, 옆으로 (print) | 적용 안 됨 |
+| `inline-block` | 옆으로 + 크기 지정 | 지정 가능 |
+| `none` | 화면에서 제거 | |
+
+- 기본이 block: `div`, `h1~h6`, `p`, `hr`, `ul`, `ol`, `dl`, `table`, `form`
+- 기본이 inline: `span`, `a`, `b`, `strong`, `sup`, `del`, `label`
+- `img`, `input`, `select`, `textarea`, `iframe`은 inline처럼 옆으로 놓이지만 width, height가 적용된다.
+- 메뉴 버튼(`a`)을 가로로 놓고 크기도 주고 싶을 때 → `display: inline-block`
+
+```css
+.box {
+    display: inline-block;
+    width: 200px;
+    height: 50px;
+    text-align: center;     /* 가로 가운데 */
+    line-height: 50px;      /* 높이와 같게 주면 한 줄 글자가 세로 가운데 */
+}
+```
+
+#### JavaScript로 보이기, 숨기기
+
+```html
+<button onclick="showMenu()">메뉴 열기</button>
+<button onclick="hideMenu()">메뉴 닫기</button>
+<div id="menu" class="menu">...</div>      <!-- CSS에서 처음엔 display: none -->
+
+<script>
+function showMenu() { document.getElementById("menu").style.display = 'block'; }
+function hideMenu() { document.getElementById("menu").style.display = 'none'; }
+</script>
+```
+
+`document.getElementById("id")`: id로 태그를 찾는다. `.style.속성`으로 CSS를 바꾼다.
+
+#### 시맨틱 태그로 레이아웃 나누기
+
+```
+┌──────────── header (로고, 검색창) ────────────┐
+├──────────── nav (메뉴) ───────────────────────┤
+│  section (본문)                 │ aside       │
+│                                │ (로그인,    │
+│                                │  공지, 인기) │
+├──────────── footer (개인정보 방침, 회사 정보) ──┤
+```
+
+모양은 div랑 같고, 이름으로 어느 부분인지 알려준다. (검색엔진, 화면 낭독기가 구조를 이해한다)
+
+</details>
+
+<details>
+<summary>12. CSS 배경 속성, 글자 속성 (12.23)</summary>
+
+#### 배경 속성
+
+| 속성 | 값 | 뜻 |
+|---|---|---|
+| `background-color` | `skyblue`, `#ffcc99`, `rgb(255,0,0)` | 배경색 |
+| `background-image` | `url("이미지 주소")` | 배경 이미지 (위에 글자를 올릴 수 있다) |
+| `background-repeat` | `repeat`(기본), `repeat-x`, `repeat-y`, `no-repeat` | 반복 |
+| `background-size` | `auto`(원본), `cover`, `contain`, `100% 100%` | 크기 |
+| `background-position` | `center`, `left top` ... | 위치 |
+| `background-attachment` | `scroll`(기본), `fixed` | 스크롤해도 배경 고정 |
+| `background-origin` | `padding-box`(기본), `border-box`, `content-box` | 이미지가 시작하는 기준 |
+| `background-clip` | `border-box`(기본), `padding-box`, `content-box`, `text` | 배경이 칠해지는 범위 |
+| `background` | 위 속성을 한 줄로 | 통합 |
+
+| background-size | 결과 |
+|---|---|
+| `cover` | 영역을 꽉 채운다. 비율 유지, 넘치는 부분은 잘린다 → 배너 |
+| `contain` | 이미지 전체가 보이게 맞춘다. 비율 유지, 빈 공간이 생길 수 있다 |
+| `100% 100%` | 영역 크기에 맞게 늘린다. 비율이 깨질 수 있다 |
+
+```css
+.banner {
+    width: 300px;
+    height: 150px;
+    background-image: url("https://...jpg");
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center;
+}
+```
+
+#### 글자 속성
+
+| 속성 | 예 | 뜻 |
+|---|---|---|
+| `font-family` | `"Noto Sans KR", sans-serif` | 글꼴 (앞 글꼴이 없으면 다음 것) |
+| `font-size` | `16px`, `2em`, `2rem` | 크기 |
+| `font-weight` | `normal`, `bold`, `100~900` | 굵기 |
+| `font-style` | `normal`, `italic` | 기울임 |
+| `color` | `red`, `#333`, `rgb()` | 글자색 |
+| `text-align` | `left`, `center`, `right`, `justify` | 가로 정렬 |
+| `vertical-align` | `top`, `middle`, `bottom` | 세로 정렬 (td, th, inline 요소) |
+| `text-decoration` | `none`, `underline`, `overline` | 밑줄, 윗줄 |
+| `text-indent` | `20px` | 첫 줄 들여쓰기 |
+| `letter-spacing` / `word-spacing` | `2px` | 글자 간격(자간) / 단어 간격 |
+| `line-height` | `1.6`, `80px` | 줄 간격(행간) |
+
+**px, em, rem**
+
+| 단위 | 기준 | 예 |
+|---|---|---|
+| `px` | 고정 크기. 부모 영향 없음 | |
+| `em` | 부모 글자 크기 × 배수 | 부모 20px → 자식 2em = 40px → 손자 2em = 80px (중첩되면 계속 커진다) |
+| `rem` | html(root) 글자 크기 × 배수 | html 16px → 2rem = 32px (어디서 써도 같다) |
+
+브라우저 기본 글자 크기는 16px이다.
+
+**구글 폰트:** fonts.google.com에서 고른 뒤 `<link>`를 `<head>`에 붙이고 `font-family: "Noto Sans KR", sans-serif;`로 쓴다.
+
+#### 글자가 넘칠 때
+
+```css
+.title {
+    width: 180px;
+    white-space: nowrap;        /* 줄바꿈 안 함 */
+    overflow: hidden;           /* 넘친 부분 숨김 */
+    text-overflow: ellipsis;    /* 끝을 ...으로 (clip이면 그냥 자름) */
+}
+```
+
+| white-space | 공백, 줄바꿈 |
+|---|---|
+| `normal` | 연속 공백을 하나로 합치고, 칸이 차면 자동 줄바꿈 (기본) |
+| `nowrap` | 자동 줄바꿈 안 함 |
+| `pre-wrap` | 쓴 그대로 공백, 줄바꿈 유지 + 칸이 차면 자동 줄바꿈 → 게시글 내용 |
+
+`<pre>`는 쓴 그대로 나오지만 긴 줄이 안 꺾여서 표 밖으로 삐져나간다. `white-space: pre-wrap`을 주면 칸 안에서 줄바꿈된다.
+
+</details>
+<details>
+<summary>13. CSS 위치 속성 position (12.24)</summary>
+
+태그를 원하는 위치에 놓거나, 겹치거나, 화면에 고정할 때 쓴다. `position`으로 기준을 정하고 `top`, `bottom`, `left`, `right`로 거리를 준다.
+
+| 값 | 기준 | 원래 자리 | 쓰임 |
+|---|---|---|---|
+| `static` | HTML 작성 순서 (기본값) | - | 일반 문서. top, left가 안 먹는다 (margin으로 이동) |
+| `relative` | 원래 자기 위치 | 남아 있다 | absolute의 기준이 되는 부모 |
+| `absolute` | position이 있는 가장 가까운 부모 | 없어진다 | 이미지 위에 글자, 배지 |
+| `fixed` | 브라우저 화면 | 없어진다 | 상담 버튼, 퀵메뉴, TOP 버튼 |
+| `sticky` | 스크롤하다 지정한 위치에 닿으면 고정 | 남아 있다 | 상단 메뉴 |
+
+#### relative + absolute: 이미지 위에 NEW 표시
+
+```html
+<style>
+.back { position: relative; width: 300px; }      /* 부모: 기준점 */
+.back img { width: 100%; }
+.new {
+    position: absolute;                          /* 부모의 오른쪽 위에서 10px */
+    top: 10px;
+    right: 10px;
+    background: red;
+    color: white;
+    padding: 5px 10px;
+}
+</style>
+
+<div class="back">
+  <img src="back.jpg">
+  <span class="new">NEW</span>
+</div>
+```
+
+부모에 position이 없으면(static) 더 위의 부모를 찾아 올라가고, 끝까지 없으면 페이지 전체가 기준이 된다. 그래서 부모에 `position: relative`를 꼭 준다.
+
+#### fixed, sticky
+
+```css
+.chat { position: fixed; right: 20px; bottom: 20px; }   /* 스크롤해도 화면 오른쪽 아래 고정 */
+.menu { position: sticky; top: 0; }                     /* 스크롤하면 맨 위에 붙는다 */
+```
+
+- sticky는 `top` 같은 위치 값이 있어야 동작하고, 부모 영역 안에서만 붙어 있는다.
+
+#### z-index: 겹칠 때 순서
+
+- 숫자가 클수록 위에 보인다. (팝업, 상담창)
+- 지정하지 않으면 HTML에서 나중에 쓴 태그가 위로 온다.
+- position이 static이면 적용되지 않는다. (flex, grid 안의 요소는 예외)
+
+</details>
+
+<details>
+<summary>14. CSS 유동 속성 float, overflow, 화면 분할 (12.24)</summary>
+
+#### float: 왼쪽, 오른쪽으로 붙이기
+
+```css
+img { float: left; margin-right: 20px; }   /* 이미지는 왼쪽, 글자가 옆을 채운다 */
+li  { float: left; width: 120px; }         /* 세로 메뉴를 가로로 */
+.footer { clear: both; }                   /* float 옆에 붙지 않고 아래 줄에서 시작 */
+```
+
+쓰임: 뉴스, 블로그(이미지 + 글), 가로 메뉴, 상품 카드, 화면 분할
+
+**float한 자식만 있으면 부모 높이가 0이 된다.** 부모의 테두리, 배경이 자식을 감싸지 못하고 다음 내용이 옆으로 올라온다. 부모에 `overflow: hidden;`을 주면 자식 높이만큼 감싼다.
+
+#### overflow: 내용이 영역을 넘칠 때
+
+| 값 | 결과 |
+|---|---|
+| `visible` | 밖으로 삐져나온다 (기본값) |
+| `hidden` | 넘친 부분을 자른다 → 이미지 영역 |
+| `scroll` | 스크롤바가 항상 있다 |
+| `auto` | 넘칠 때만 스크롤바가 생긴다 |
+
+- `overflow-y: auto`: 세로만 → 목록, 팝업, 채팅창
+- `overflow-x: auto`: 가로만 → 가로로 긴 표
+
+#### 화면 분할: 맛집 예약 페이지
+
+```
+┌─────────────── container (1200px) ───────────────┐
+│ .top     맛집 32%  │  예약일 36%  │  예약 정보 28% │
+│ .bottom  시간 65%             │  인원 33%         │
+└──────────────────────────────────────────────────┘
+```
+
+```css
+* { box-sizing: border-box; }                  /* padding, border를 포함해서 너비 계산 */
+.container { width: 1200px; margin: 20px auto; }
+
+.top    { overflow: hidden; margin-bottom: 20px; }   /* float한 카드 3개를 감싼다 */
+.food   { width: 32%; margin-right: 2%; float: left; }
+.days   { width: 36%; margin-right: 2%; float: left; }
+.info   { width: 28%; float: left; }
+
+.bottom { clear: both; }
+.times  { width: 65%; margin-right: 2%; float: left; }
+.inwons { width: 33%; float: left; }
+```
+
+- 한 줄의 너비와 margin 합이 100%를 넘으면 마지막 칸이 아래로 떨어진다. (32 + 2 + 36 + 2 + 28 = 100)
+- 요즘 레이아웃은 float보다 FLEX, GRID를 많이 쓴다.
+
+</details>
+<details>
+<summary>15. CSS 레이아웃 - FLOAT, FLEX, GRID (12.28)</summary>
+
+#### 비교
+
+| | float | flex | grid |
+|---|---|---|---|
+| 가로 배치 | 가능 | 가능 | 가능 |
+| 세로 배치 | 제한적 | 가능 | 가능 |
+| 행과 열 동시에 | 어렵다 | 1차원 (한 방향) | 2차원 (행 + 열) |
+| 정렬 | 제한적 | 편리 | 편리 |
+| 쓰임 | 이미지 + 글 | 메뉴, 좌우 분할 | 카드 목록, 전체 화면 |
+
+flex, grid는 **부모**에 적용하면 자식들이 배치된다. float, clear가 필요 없다.
+
+#### FLEX
+
+| 속성 | 쓰는 곳 | 뜻 |
+|---|---|---|
+| `display: flex` | 부모 | 자식을 가로로 배치 |
+| `flex-direction: row / column` | 부모 | 가로(기본) / 세로 |
+| `gap: 10px` | 부모 | 자식 사이 간격 |
+| `flex: 1` | 자식 | 남은 공간을 전부 차지 |
+
+```html
+<style>
+.container { display: flex; flex-direction: column; width: 800px; height: 640px; }  /* 전체는 세로 */
+header, footer { height: 100px; }
+.content { display: flex; flex: 1; }     /* 가운데는 가로. 높이는 남은 440px */
+aside    { width: 200px; }
+section  { flex: 1; }                    /* 너비는 남은 600px */
+</style>
+
+<div class="container">
+  <header></header>
+  <div class="content">
+    <aside></aside>
+    <section></section>
+  </div>
+  <footer></footer>
+</div>
+```
+
+방향이 바뀌는 곳마다 div로 한 번 더 묶고 `display: flex`를 준다.
+
+#### GRID
+
+| 속성 | 뜻 |
+|---|---|
+| `grid-template-columns: 200px 600px` | 열 너비 (2칸) |
+| `grid-template-rows: 100px 440px 100px` | 행 높이 (3줄) |
+| `grid-template-columns: repeat(3, 1fr)` | 같은 크기로 3칸 |
+| `grid-template-areas` | 칸에 이름을 붙여서 그림처럼 배치 |
+
+`fr`: 남은 공간을 나누는 비율. `1fr 1fr` = 1/2씩, `1fr 2fr` = 1/3 + 2/3, `1fr 3fr` = 1/4 + 3/4
+
+```css
+/*  a a
+    b c
+    b d
+    e e  */
+.container {
+    display: grid;
+    width: 800px;
+    height: 640px;
+    grid-template-columns: 200px 600px;
+    grid-template-rows: 100px 220px 220px 100px;
+    grid-template-areas:
+        "a a"
+        "b c"
+        "b d"
+        "e e";              /* 같은 이름이 이어지면 칸이 합쳐진다 */
+}
+.a { grid-area: a; }        /* 자식마다 들어갈 칸 이름 지정 */
+.b { grid-area: b; }
+.c { grid-area: c; }
+.d { grid-area: d; }
+.e { grid-area: e; }
+```
+
+같은 화면을 flex로 만들면 div를 두 번 더 묶어야 하는데, grid는 묶지 않아도 된다.
+
+</details>
+
+<details>
+<summary>16. 반응형 웹 @media (12.28)</summary>
+
+화면 크기에 맞게 배치와 크기를 바꾸는 기술. PC, 태블릿, 모바일을 HTML 하나로 처리한다.
+
+```html
+<meta name="viewport" content="width=device-width, initial-scale=1.0">   <!-- head에 꼭 넣는다 -->
+```
+
+이 태그가 없으면 휴대폰이 화면 너비를 980px 정도로 계산해서 `max-width: 600px` 조건이 적용되지 않는다.
+
+```css
+@media screen and (max-width: 600px) {
+    /* 화면 너비가 600px 이하일 때만 적용. 바꿀 속성만 적는다 */
+}
+```
+
+- 자주 쓰는 기준: 960px, 768px(태블릿), 480px(모바일)
+- 기본 CSS보다 **아래에** 쓴다. 여러 개면 큰 화면 → 작은 화면 순서 (나중에 쓴 CSS가 적용되기 때문)
+
+#### FLEX: 가로 → 세로
+
+```css
+.container { display: flex; gap: 10px; }
+aside   { width: 200px; height: 400px; }
+section { flex: 1; height: 400px; }
+
+@media screen and (max-width: 600px) {
+    .container { flex-direction: column; }
+    aside   { width: 100%; height: 100px; }
+    section { flex: none; height: 300px; }     /* flex: 1을 풀어야 height가 적용된다 */
+}
+```
+
+#### GRID: 3칸 → 1칸
+
+```css
+.container { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+
+@media screen and (max-width: 600px) {
+    .container { grid-template-columns: 1fr; }   /* 한 줄에 하나 */
+}
+```
+
+#### FLOAT: float 풀기
+
+```css
+#nav     { width: 300px; float: left; }
+#section { width: 660px; float: right; }
+
+@media screen and (max-width: 768px) {
+    #nav, #section { width: auto; float: none; }
+}
+```
+
+직접 만들지 않고 Bootstrap 같은 CSS 라이브러리를 쓰면 `col-md-3` 같은 class로 처리된다. (04번)
+
+</details>
+<details>
+<summary>17. JSP 기본 문법 - 지시자, 에러 페이지, 스크립트 (12.29)</summary>
+
+#### page 지시자: JSP 파일의 기본 정보
+
+```jsp
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"
+    import="java.util.*,java.text.*"
+    buffer="16kb" errorPage="error.jsp" %>
+```
+
+| 속성 | 뜻 |
+|---|---|
+| `contentType` | 브라우저에 보내는 문서 형식과 인코딩 |
+| `pageEncoding` | JSP 파일 자체의 인코딩 |
+| `import` | 자바 클래스 가져오기. 이 속성만 여러 번 쓸 수 있다 |
+| `buffer` | 만든 HTML을 모아두는 공간 (기본 8kb) |
+| `autoFlush` | 버퍼가 차면 자동으로 브라우저에 보내고 비운다 (기본 true) |
+| `errorPage` | 에러가 나면 대신 보여줄 페이지 |
+| `isErrorPage` | 이 파일이 에러 페이지인지 (기본 false). true면 `exception` 객체를 쓸 수 있다 |
+| `info`, `session` | 파일 설명 / 세션 사용 여부 |
+
+#### 에러 페이지
+
+```jsp
+<%-- basic_1.jsp --%>
+<%@ page errorPage="error.jsp" %>
+<% int a = 10 / 0; %>                       <%-- 에러 발생 → error.jsp 화면이 나온다 --%>
+
+<%-- error.jsp --%>
+<%@ page isErrorPage="true" %>
+<h1>시스템에 문제가 발생하였습니다</h1>
+<h2><%= exception.getMessage() %></h2>       <%-- / by zero --%>
+```
+
+에러가 나면 버퍼에 모아둔 HTML을 버리고 에러 페이지로 바꾼다. 그래서 에러 위쪽에서 출력한 내용도 안 보인다.
+
+#### 스크립트릿 안의 변수
+
+`<% %>` 안에서 선언한 변수는 지역변수라 자동 초기화가 안 된다. (`int sum = 0;`처럼 직접 초기화)
+
+```jsp
+<%
+    int sum = 0, odd = 0, even = 0;
+    for (int i = 1; i <= 100; i++) {
+        sum += i;
+        if (i % 2 == 0) even += i;
+        else odd += i;
+    }
+%>
+총합: <%= sum %><br>          <%-- 5050 --%>
+짝수합: <%= even %><br>        <%-- 2550 --%>
+홀수합: <%= odd %>             <%-- 2500 --%>
+```
+
+#### 구구단: for문 + 테이블
+
+```jsp
+<% for (int i = 1; i <= 9; i++) { %>          <%-- 줄: 곱하는 수 --%>
+  <tr>
+  <% for (int j = 2; j <= 9; j++) { %>        <%-- 칸: 단 --%>
+    <td><%= j + "*" + i + "=" + (j * i) %></td>
+  <% } %>
+  </tr>
+<% } %>
+```
+
+#### JSTL: 자바 코드 대신 태그로 반복
+
+```jsp
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+
+<c:forEach var="i" begin="2" end="9" step="1">     <%-- for (int i = 2; i <= 9; i++) --%>
+  <th>${i}단</th>                                  <%-- ${ }: 값 출력 (EL) --%>
+</c:forEach>
+```
+
+- `<% %>`를 여닫지 않아서 HTML이 읽기 쉽다. JSTL 라이브러리(jar)를 `WEB-INF/lib`에 넣어야 쓸 수 있다.
+- `${i}`는 `<% int i %>`로 만든 지역변수를 읽지 못한다. JSTL의 `var`나 request에 담은 값을 읽는다.
+
+#### form 값을 자기 자신에게 보내기
+
+```jsp
+<%
+    String sel = request.getParameter("color");   // 처음 열면 null
+    if (sel == null) sel = "흰색";
+    String color = "white";
+    if (sel.equals("파란색")) color = "blue";
+    else if (sel.equals("빨강색")) color = "red";
+%>
+<body style="background: <%= color %>">
+  <form method="post" action="basic_4.jsp">       <%-- 자기 자신 --%>
+    <select name="color">
+      <option>파란색</option>
+      <option>빨강색</option>
+    </select>
+    <button>전송</button>
+  </form>
+</body>
+```
+
+처음 열 때는 값이 없어서 null 처리가 꼭 필요하다. 안 하면 `sel.equals()`에서 NullPointerException
+
+</details>
+
+<details>
+<summary>18. JSP 카드 목록 - 맛집, 레시피 (12.29)</summary>
+
+CSS를 `card.css` 파일로 빼서 맛집, 레시피 목록이 같은 디자인을 쓴다. (`<link rel="stylesheet" href="../css/card.css">`)
+
+```jsp
+<div class="container">
+<% for (RecipeBean vo : list) { %>
+  <div class="card">
+    <img src="<%= vo.getPoster() %>">
+    <div class="content">
+      <h3><%= vo.getTitle() %></h3>
+      <p><%= vo.getChef() %></p>
+      <a href="#" class="btn">상세보기</a>
+    </div>
+  </div>
+<% } %>
+</div>
+
+<a href="recipe_list.jsp?page=<%= curpage > 1 ? curpage - 1 : curpage %>" class="btn">이전</a>
+<%= curpage %> page / <%= totalpage %> pages
+<a href="recipe_list.jsp?page=<%= curpage < totalpage ? curpage + 1 : curpage %>" class="btn">다음</a>
+```
+
+```css
+.container {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);      /* 한 줄에 4개 */
+    gap: 20px;
+}
+.card {
+    border-radius: 12px;
+    overflow: hidden;                           /* 이미지도 둥근 모서리에 맞춰 잘린다 */
+    transition: 0.3s;                           /* 변화를 0.3초 동안 부드럽게 */
+}
+.card img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;                          /* 비율을 지키면서 칸을 채운다 */
+}
+.card:hover { transform: translateY(-5px); }    /* 마우스를 올리면 위로 5px */
+
+@media (max-width: 768px) {
+    .container { grid-template-columns: repeat(2, 1fr); }   /* 화면이 작으면 2개 */
+}
+```
+
+#### 테이블 CSS
+
+```css
+.table { border-collapse: collapse; }                      /* 칸 사이 틈 없애기 */
+.table tbody tr:nth-child(even) { background: #f3faff; }   /* 짝수 줄 색 */
+.table tbody tr:hover { background: #e0f7ff; }             /* 마우스 올린 줄 */
+```
+
+</details>
 </details>
